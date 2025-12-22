@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 助聽器語音調整助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .recording-pulse {
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-center">
+            <h1 class="text-2xl font-bold text-white">AI 助聽器助手</h1>
+            <p class="text-indigo-200 text-sm mt-1">告訴我您現在聽到的聲音有什麼問題</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="p-8 flex flex-col items-center">
+
+            <!-- Input Mode Toggle -->
+            <div class="flex bg-slate-100 rounded-full p-1 mb-8">
+                <button id="modeVoice"
+                    class="px-6 py-2 rounded-full text-sm font-medium bg-white shadow text-indigo-600 transition-all">語音輸入</button>
+                <button id="modeText"
+                    class="px-6 py-2 rounded-full text-sm font-medium text-slate-500 hover:text-indigo-600 transition-all">文字輸入</button>
+            </div>
+
+            <!-- Voice Input Section -->
+            <div id="voiceSection" class="flex flex-col items-center w-full">
+                <!-- Status Text -->
+                <div id="statusText" class="mb-8 text-slate-500 font-medium h-6">準備就緒</div>
+
+                <!-- Record Button -->
+                <button id="recordBtn"
+                    class="w-24 h-24 rounded-full bg-slate-100 border-4 border-slate-200 flex items-center justify-center transition-all duration-300 hover:bg-slate-200 focus:outline-none">
+                    <div id="micIcon" class="w-8 h-8 text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 1.5a3 3 0 013 3v1.5a3 3 0 01-6 0v-1.5a3 3 0 013-3z" />
+                        </svg>
+                    </div>
+                    <div id="stopIcon" class="w-8 h-8 text-white hidden">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
+                        </svg>
+                    </div>
+                </button>
+
+                <p class="mt-4 text-xs text-slate-400">點擊開始錄音</p>
+            </div>
+
+            <!-- Text Input Section -->
+            <div id="textSection" class="hidden flex flex-col items-center w-full space-y-4">
+                <textarea id="textInput"
+                    class="w-full h-32 p-4 rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none resize-none text-sm"
+                    placeholder="請詳細描述您遇到的聽力問題..."></textarea>
+                <button id="submitTextBtn"
+                    class="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    提交分析
+                </button>
+                <div id="textStatus" class="text-slate-500 text-sm h-5"></div>
+            </div>
+        </div>
+
+        <!-- Result Area -->
+        <div id="resultArea" class="bg-slate-50 p-6 border-t border-slate-100 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-semibold text-slate-700">分析結果</h3>
+                <span id="emotionTag" class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">Analysis</span>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div class="bg-white p-3 rounded border border-slate-200">
+                    <span class="text-xs text-slate-400 block mb-1">使用者說：</span>
+                    <p id="transcriptText" class="text-slate-800">...</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-3 rounded border border-slate-200">
+                        <span class="text-xs text-slate-400 block mb-1">偵測場景</span>
+                        <p id="scenarioText" class="font-medium text-indigo-600">...</p>
+                    </div>
+                    <div class="bg-white p-3 rounded border border-slate-200">
+                        <span class="text-xs text-slate-400 block mb-1">識別問題</span>
+                        <p id="problemText" class="font-medium text-red-500">...</p>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-4 rounded border border-indigo-100 mt-2">
+                    <span
+                        class="text-xs text-indigo-400 block mb-2 font-semibold tracking-wider uppercase">建議調整參數</span>
+                    <pre id="adjustmentJson" class="text-xs text-indigo-800 font-mono whitespace-pre-wrap">...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // UI Elements
+        const recordBtn = document.getElementById('recordBtn');
+        const micIcon = document.getElementById('micIcon');
+        const stopIcon = document.getElementById('stopIcon');
+        const statusText = document.getElementById('statusText');
+        const resultArea = document.getElementById('resultArea');
+
+        const modeVoiceBtn = document.getElementById('modeVoice');
+        const modeTextBtn = document.getElementById('modeText');
+        const voiceSection = document.getElementById('voiceSection');
+        const textSection = document.getElementById('textSection');
+        const submitTextBtn = document.getElementById('submitTextBtn');
+        const textInput = document.getElementById('textInput');
+        const textStatus = document.getElementById('textStatus');
+
+        // Mode Switching
+        modeVoiceBtn.addEventListener('click', () => setMode('voice'));
+        modeTextBtn.addEventListener('click', () => setMode('text'));
+
+        function setMode(mode) {
+            if (mode === 'voice') {
+                modeVoiceBtn.classList.add('bg-white', 'shadow', 'text-indigo-600');
+                modeVoiceBtn.classList.remove('text-slate-500');
+                modeTextBtn.classList.remove('bg-white', 'shadow', 'text-indigo-600');
+                modeTextBtn.classList.add('text-slate-500');
+
+                voiceSection.classList.remove('hidden');
+                textSection.classList.add('hidden');
+            } else {
+                modeTextBtn.classList.add('bg-white', 'shadow', 'text-indigo-600');
+                modeTextBtn.classList.remove('text-slate-500');
+                modeVoiceBtn.classList.remove('bg-white', 'shadow', 'text-indigo-600');
+                modeVoiceBtn.classList.add('text-slate-500');
+
+                textSection.classList.remove('hidden');
+                voiceSection.classList.add('hidden');
+            }
+            resultArea.classList.add('hidden');
+        }
+
+        // Voice Logic
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
+        recordBtn.addEventListener('click', toggleRecording);
+
+        async function toggleRecording() {
+            if (!isRecording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    await sendAudioToServer(audioBlob);
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                updateVoiceUI(true);
+            } catch (err) {
+                console.error("Error accessing microphone:", err);
+                statusText.innerText = "無法存取麥克風";
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                isRecording = false;
+                updateVoiceUI(false);
+            }
+        }
+
+        function updateVoiceUI(recording) {
+            if (recording) {
+                recordBtn.classList.add('bg-red-500', 'border-red-600', 'recording-pulse');
+                recordBtn.classList.remove('bg-slate-100', 'border-slate-200');
+                micIcon.classList.add('hidden');
+                stopIcon.classList.remove('hidden');
+                statusText.innerText = "正在聆聽...";
+                statusText.classList.add('text-red-500');
+                resultArea.classList.add('hidden');
+            } else {
+                recordBtn.classList.remove('bg-red-500', 'border-red-600', 'recording-pulse');
+                recordBtn.classList.add('bg-slate-100', 'border-slate-200');
+                micIcon.classList.remove('hidden');
+                stopIcon.classList.add('hidden');
+                statusText.innerText = "分析中...";
+                statusText.classList.remove('text-red-500');
+            }
+        }
+
+        async function sendAudioToServer(audioBlob) {
+            const formData = new FormData();
+            formData.append("file", audioBlob, "recording.webm");
+
+            try {
+                const response = await fetch('/upload-audio', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayResult(data);
+                    statusText.innerText = "準備就緒";
+                } else {
+                    statusText.innerText = "伺服器錯誤";
+                }
+            } catch (error) {
+                console.error("Error sending audio:", error);
+                statusText.innerText = "連線失敗";
+            }
+        }
+
+        // Text Logic
+        submitTextBtn.addEventListener('click', sendTextToServer);
+
+        async function sendTextToServer() {
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            submitTextBtn.disabled = true;
+            submitTextBtn.innerText = "分析中...";
+            textStatus.innerText = "";
+            resultArea.classList.add('hidden');
+
+            try {
+                const response = await fetch('/process-text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayResult(data);
+                } else {
+                    textStatus.innerText = "伺服器錯誤";
+                }
+            } catch (error) {
+                console.error("Error sending text:", error);
+                textStatus.innerText = "連線失敗";
+            } finally {
+                submitTextBtn.disabled = false;
+                submitTextBtn.innerText = "提交分析";
+            }
+        }
+
+        function displayResult(data) {
+            resultArea.classList.remove('hidden');
+
+            // Fill data
+            document.getElementById('transcriptText').innerText = data.analysis.transcript;
+            document.getElementById('emotionTag').innerText = data.analysis.emotion;
+            document.getElementById('scenarioText').innerText = data.analysis.detected_scenario.id;
+            document.getElementById('problemText').innerText = data.analysis.detected_problem.id;
+
+            // Format JSON for display
+            document.getElementById('adjustmentJson').innerText = JSON.stringify(data.adjustment, null, 2);
+        }
+    </script>
+</body>
+
+</html>
