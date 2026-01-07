@@ -44,7 +44,7 @@ os.environ["GOOGLE_API_KEY"] = API_KEY
 
 
 # Use gemini-3-flash-preview as requested
-MODEL_NAME = "gemini-3-flash-preview" 
+MODEL_NAME = "gemini-2.5-flash" 
 # Client Initialization
 client = genai.Client(api_key=API_KEY)
 

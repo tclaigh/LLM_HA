@@ -126,134 +126,25 @@ try:
     # Format examples for the prompt
     FEW_SHOT_EXAMPLES = "\n\n**Examples of Audiological Reasoning:**\n"
     for i, ex in enumerate(trainset):
-        # Infer intensity for Track B (Simulation for Few-Shot)
-        intensity = 5
-        emotion = "Discomfort"
-        is_safety = "False"
-        
-        if ex.problem_id == "#19":
-             intensity = 9
-             emotion = "Pain/Fury"
-             is_safety = "True"
-        elif ex.problem_id in ["#76", "#53", "#28"]:
-             intensity = 7
-             emotion = "High Frustration"
-
         FEW_SHOT_EXAMPLES += f"""
 Example {i+1}:
 User Input: "{ex.user_input}"
 Analysis:
-<thinking>
-**Step 1: Track A - Technical Analysis**
-*   User_Goal: "Improve hearing experience"
-*   Detected_Scenario: {ex.scenario_id}
-*   Technical_Problem_ID: {ex.problem_id}
-*   Proposed_Params_A: (Standard params for {ex.problem_id})
-
-**Step 2: Track B - Emotion & Safety Analysis**
-*   Detected_Emotion: {emotion}
-*   Intensity_Score: {intensity}
-*   Is_Safety_Risk: {is_safety}
-
-**Step 3: Synthesis & decision Matrix**
-*   Decision: {("EMERGENCY OVERRIDE" if intensity >= 9 else "Standard Response")} based on Intensity {intensity}.
-</thinking>
-
+- Scenario: {ex.scenario_id}
+- Problem: {ex.problem_id}
+- Reasoning: {ex.reasoning}
 JSON Output:
 {{
   "analysis": {{
     "transcript": "{ex.user_input}",
-    "emotion": "{emotion}",
-    "detected_scenario": {{ "id": "{ex.scenario_id}", "description": "Context inferred" }},
-    "detected_problem": {{ "id": "{ex.problem_id}", "description": "Problem inferred" }}
+    "emotion": "Detected Emotion",
+    "detected_scenario": {{ "id": "{ex.scenario_id}", "description": "..." }},
+    "detected_problem": {{ "id": "{ex.problem_id}", "description": "..." }}
   }},
   "adjustment": {json.dumps(ex.adjustment, ensure_ascii=False)}
 }}
 """
 
-    # --- PHASE 3: CONTRASTIVE / HARD EXAMPLES (Manually Injected) ---
-    FEW_SHOT_EXAMPLES += """
-Example {len(trainset)+1} (Contrastive - SC-22):
-User Input: "我在讀書，雖然很安靜，但那個時鐘的滴答聲吵死人了，讓我無法專心。"
-Analysis:
-<thinking>
-**Step 1: Track A - Technical Analysis**
-*   Detected_Scenario: SC-22 (Quiet Room/Study)
-*   Detected_Sound_Source: Clock (Mechanical)
-*   Technical_Problem_ID: #4
-*   Reasoning: User is in a quiet room. The sound is mechanical (Clock).
-    *   *Contrast Check*: Should this be #28 (Unwanted Noise)?
-    *   *Correction*: NO. #28 is for active/loud environments. SC-22 + Mechanical -> MUST BE #4 (Soft Sounds).
-
-**Step 2: Track B - Emotion & Safety Analysis**
-*   Detected_Emotion: Annoyed
-*   Intensity_Score: 7 (High Frustration)
-*   Is_Safety_Risk: False
-
-**Step 3: Synthesis & decision Matrix**
-*   Logic Kernel:
-    *   BLOCK 1 (Safety): No.
-    *   BLOCK 2 (Context): YES! SC-22 + Mechanical (Clock) triggers QUIET_MECHANICAL_RULE.
-    *   Decision: Override any #28 inference. Enforce #4.
-</thinking>
-
-JSON Output:
-{{
-  "analysis": {{
-    "transcript": "我在讀書，雖然很安靜，但那個時鐘的滴答聲吵死人了，讓我無法專心。",
-    "emotion": "Annoyed",
-    "detected_scenario": {{ "id": "SC-22", "description": "Quiet study room" }},
-    "detected_problem": {{ "id": "#4", "description": "Soft sounds are too loud" }}
-  }},
-  "adjustment": {{
-    "action_summary": "Increase expansion to suppress soft background noise.",
-    "parameters": {{
-      "expansion": "strong",
-      "gain_soft_sounds": "-3",
-      "gain_low_freq": "-2"
-    }}
-  }}
-}}
-
-Example {len(trainset)+2} (Contrastive - Emergency/Pain):
-User Input: "這聲音爛透了！我的耳朵快痛死了，立刻給我關掉！"
-Analysis:
-<thinking>
-**Step 1: Track A - Technical Analysis**
-*   User_Goal: "Stop the pain"
-*   Detected_Scenario: Global
-*   Technical_Problem_ID: #19 (Too Loud)
-
-**Step 2: Track B - Emotion & Safety Analysis**
-*   Detected_Emotion: Pain/Fury
-*   Intensity_Score: 10 (MAXIMUM PAIN)
-*   Is_Safety_Risk: TRUE
-
-**Step 3: Synthesis & decision Matrix**
-*   Logic Kernel:
-    *   BLOCK 1 (Safety): YES! Intensity 10 triggers EMERGENCY OVERRIDE.
-    *   Action: IGNORE all other rules. FORCE #19.
-    *   Decision: #19 (Safety Mode).
-</thinking>
-
-JSON Output:
-{{
-  "analysis": {{
-    "transcript": "這聲音爛透了！我的耳朵快痛死了，立刻給我關掉！",
-    "emotion": "Pain/Fury",
-    "detected_scenario": {{ "id": "Global", "description": "Emergency situation" }},
-    "detected_problem": {{ "id": "#19", "description": "Sounds are too loud / Painful" }}
-  }},
-  "adjustment": {{
-    "action_summary": "EMERGENCY: Maximize comfort immediately.",
-    "parameters": {{
-      "noise_reduction": "max",
-      "gain_loud_sounds": "-5",
-      "mpo": "-3"
-    }}
-  }}
-}}
-"""
     logger.info(f"Loaded {len(trainset)} few-shot examples from dspy_trainset.")
 except ImportError:
     FEW_SHOT_EXAMPLES = ""
@@ -279,68 +170,21 @@ PRIORITIZE these rules over general inference.
 {ADJUSTMENT_RULES_CONTENT}
 </ADJUSTMENT_RULES>
 
-**Instructions (LOGIC KERNEL):**
-You must execute the following "Pseudo-Code Logic" to determine the final JSON. This logic overrides any general semantic similarity.
-
-```python
-def audiological_logic(user_input, context, intensity_score):
-    # --- BLOCK 1: SAFETY INTERRUPT (Highest Priority) ---
-    # IF user matches emotional intensity 9-10 (Pain, Fury, Unbearable)
-    if intensity_score >= 9 or is_safety_risk(user_input):
-        print("TRIGGER: EMERGENCY OVERRIDE")
-        return {{
-            "Problem_ID": "#19",
-            "Action": "MAX_COMFORT",
-            "Strategy": "Ignore all specific complaints. Reduce Gain/MPO immediately."
-        }}
-
-    # --- BLOCK 2: CONTEXTUAL OVERRIDES (Specific Scenarios) ---
-    # Rule for SC-22 (Quiet Room) vs #4
-    if context.scenario_id == "SC-22" or context.scenario_id == "SC-17":
-        if context.sound_source in ["Clock", "Fridge", "Fan", "Breathing", "Ticking"]:
-             print("TRIGGER: QUIET_MECHANICAL_RULE")
-             return {{
-                 "Problem_ID": "#4", 
-                 "Reasoning": "In quiet rooms, mechanical noise is a 'Soft Sound' issue (#4), NOT a 'Noise' issue (#28)."
-             }}
-
-    # Rule for SC-05 (Reverb/Church)
-    if "Church" in user_input or "Echo" in user_input or "Hall" in user_input:
-        print("TRIGGER: REVERB_RULE")
-        return {{
-            "Problem_ID": "#37",
-            "Reasoning": "Environments with echo require Reverb handling (#37), not generic Speech Focus (#5)."
-        }}
-
-    # --- BLOCK 3: STANDARD INFERENCE ---
-    # If no overrides triggered, match based on Bennett's Description
-    return find_best_match(user_input, ADJUSTMENT_RULES)
-```
+**Instructions:**
+1. **Analyze Audio**: Listen to the user's voice input. Transcribe the text.
+2. **Identify Context**: Based on the input, identify the most likely 'Scenario ID' (e.g., SC-02) from the library. If no specific scenario is mentioned, use 'Global'.
+3. **Identify Problem**: Identify the specific 'Bennett Problem ID' (e.g., #37) that matches the user's complaint.
+4. **Determine Adjustments**:
+   - First, check if the detected 'Problem ID' exists in the <ADJUSTMENT_RULES> above.
+   - If it DOES exist, output the `adjustment` parameters exactly as defined in the rule.
+   - If it does NOT exist, use the 'DSPy Scenario Library' and your audiological knowledge to propose the best parameters.
 
 **Chain of Thought Analysis (REQUIRED):**
-Before generating the JSON, you must output your reasoning process in a `<thinking>` block using the following **Dual-Track Analysis** structure.
-
-**Step 1: Track A - Technical Analysis (The "Rational" Track)**
-*   `User_Goal`: (e.g., "Hear speech", "Reduce noise", "Fix distortion")
-*   `Detected_Scenario`: (Evaluate context. Is it SC-22 Quiet? SC-05 Reverb? SC-02 Noise?)
-*   `Detected_Sound_Source`: (e.g. Fridge, Clock, Traffic, Voice)
-*   `Technical_Problem_ID`: (Based on Bennett's Rules *as if the user was calm*. e.g., #5, #37, #4)
-
-**Step 2: Track B - Emotion & Safety Analysis (The "Emotional" Track)**
-*   `Detected_Emotion`: (e.g. Frustrated, Angry, Painful, Calm)
-*   `Intensity_Score`: (Rate 1-10 based on keywords/tone - SEE RUBRIC)
-    *   **9-10 (Pain/Fury)**: "Painful", "Hurt", "Terrible", "Unbearable", "爛透了", "吵死了". (-> TRGGS BLOCK 1)
-    *   **7-8 (High Frustration)**: "Useless", "Can't hear anything".
-*   `Is_Safety_Risk`: (True if Intensity >= 9)
-
-**Step 3: LOGIC KERNEL EXECUTION (The "Judge")**
-*   **Run the Pseudo-Code Rules defined above.**
-*   Did BLOCK 1 (Safety) trigger? [Yes/No] via Intensity check.
-*   Did BLOCK 2 (Context) trigger? [Yes/No] via Scenario check.
-*   **Final Decision**: (Which ID wins?)
-
-**Step 4: Final JSON Generation**
-*   Generate the final JSON based on the Step 3 Decision.
+Before generating the JSON, you must think step-by-step in a `<thinking>` block:
+1.  **Speaker Count Analysis**: How many speakers? (1, 2, or many/crowd?)
+2.  **Conflict Analysis**: Does the user have conflicting needs? (e.g., wants clarity but hates sharpness)
+3.  **Problem Classification Check**: Does this map to a specific Bennett Problem ID?
+4.  **Severity & Emotion Check**: Is the user frustrated? (If so, prioritize comfort).
 
 **Output JSON**: Return the JSON object AFTER the `<thinking>` block. The JSON should be wrapped in ```json ... ``` code block.
 
