@@ -1,0 +1,140 @@
+Loaded .env from voice_to_json_app\.env
+Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.
+Starting Benchmark on 26 examples...
+
+--- Test Case 1: SC-02 + #37 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 2: SC-03 + #51 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 3: SC-11 + #76 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 4: SC-15 + #11 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 5: SC-22 + #4 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u274c Logic Mismatch: Exp(SC-22, #4) vs Act(SC-22, #28)
+
+--- Test Case 6: SC-04 + #36 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 7: SC-10 + #10 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 8: SC-20 + #19 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 9: SC-01 + #26 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 10: SC-06 + #78 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 11: SC-16 + #8 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 12: SC-05 + #37 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u274c Logic Mismatch: Exp(SC-05, #37) vs Act(SC-05, #5)
+
+--- Test Case 13: SC-07 + #37 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 14: SC-08 + #28 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 15: SC-09 + #19 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u274c Logic Mismatch: Exp(SC-09, #19) vs Act(SC-09, #4)
+
+--- Test Case 16: SC-12 + #5 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 17: SC-13 + #75 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 18: SC-14 + #19 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u274c Logic Mismatch: Exp(SC-14, #19) vs Act(SC-14, #5 & #2)
+
+--- Test Case 19: SC-17 + #36 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 20: SC-18 + #11 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 21: SC-19 + #28 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 22: SC-21 + #2 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 23: SC-23 + #53 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 24: SC-24 + #76 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u2705 Logic Match
+
+--- Test Case 25: SC-02 + #36 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u274c Logic Mismatch: Exp(SC-02, #36) vs Act(SC-07, #36)
+
+--- Test Case 26: SC-06 + #37 (\U0001f310 API Call) ---
+AFC is enabled with max remote calls: 10.
+HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent "HTTP/1.1 200 OK"
+\u274c Logic Mismatch: Exp(SC-06, #37) vs Act(SC-06, #5)
+
+==============================
+BENCHMARKS RESULTS
+==============================
+Total Examples: 26
+JSON Structure Validity: 26/26 (100.0%)
+Scenario/Problem Accuracy: 20/26 (76.9%)

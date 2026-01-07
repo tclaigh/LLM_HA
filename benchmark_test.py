@@ -1,8 +1,9 @@
 import os
 import json
+import re
 import logging
 import time
-import google.generativeai as genai
+from google import genai
 from dotenv import load_dotenv
 import sys
 from types import ModuleType
@@ -40,14 +41,12 @@ if not API_KEY:
 # Ensure GOOGLE_API_KEY is also set for SDK consistency
 os.environ["GOOGLE_API_KEY"] = API_KEY
 
-genai.configure(api_key=API_KEY)
 
-# Use gemini-2.5-flash-lite as requested
-MODEL_NAME = "gemini-2.5-flash-lite" 
-model = genai.GenerativeModel(
-    MODEL_NAME,
-    generation_config={"response_mime_type": "application/json"}
-)
+
+# Use gemini-3-flash-preview as requested
+MODEL_NAME = "gemini-3-flash-preview" 
+# Client Initialization
+client = genai.Client(api_key=API_KEY)
 
 # Load Scenario Library
 try:
@@ -71,8 +70,20 @@ You have access to the following 'DSPy Scenario Library' which defines Common So
 1. **Analyze Input**: Read the user's text input. Detect the user's emotion.
 2. **Identify Context**: Identify the most likely 'Scenario ID' (e.g., SC-02).
 3. **Identify Problem**: Identify the specific 'Bennett Problem ID' (e.g., #37).
+    - **CRITICAL DISTINCTION**:
+        - Use **#28 (Unwanted sounds)** for NON-SPEECH constant mechanical/environmental noise (e.g., fan, engine, road noise, wind, clicking).
+        - Use **#37 (NOISY_ENV)** ONLY when the difficulty is specifically about *hearing speech* in a crowd/babble/social setting.
 4. **Determine Adjustments**: Propose specific hearing aid parameter adjustments.
-5. **Output JSON**: Return ONLY a valid JSON object.
+
+**Chain of Thought Analysis (REQUIRED):**
+Before generating the JSON, you must output your reasoning process in a `<thinking>` block.
+1. **Speaker Count Analysis**: Explicitly determine if the user is trying to listento ONE specific person or MULTIPLE people/general group.
+   - If ONE person in noise -> prioritize SC-02 (Narrow Directionality).
+   - If GROUP in noise -> prioritize SC-07 (Split/Omni Directionality).
+2. **Conflict Analysis**: Check if the user has competing needs (e.g. "Too sharp" but "Can't hear speech").
+   - If CONFLICT detected: Propose a trade-off (e.g., lower gain at specific sharp frequencies but keep mid-frequencies for speech).
+
+5. **Output JSON**: Return the JSON object AFTER the `<thinking>` block. The JSON should be wrapped in ```json ... ``` code block.
 
 **JSON Structure:**
 {{
@@ -113,6 +124,8 @@ def run_benchmark():
     parser = argparse.ArgumentParser(description="Run Hearing Aid Benchmark")
     parser.add_argument("--filter", type=str, help="Filter by Scenario ID (e.g., SC-02) or Problem ID")
     parser.add_argument("--no-cache", action="store_true", help="Disable cache and force API calls")
+    parser.add_argument("--delay", type=float, default=7.0, help="Delay in seconds between API calls (default: 7.0s for 10 RPM)")
+    parser.add_argument("--start-index", type=int, default=0, help="Start from specific example index (1-based)")
     args = parser.parse_args()
 
     cache = load_cache() if not args.no_cache else {}
@@ -123,6 +136,15 @@ def run_benchmark():
         logger.info(f"Filtering: '{args.filter}' (Found {len(active_trainset)} examples)")
     else:
         active_trainset = trainset
+
+    if args.start_index > 1:
+        start_idx = args.start_index - 1
+        if start_idx < len(active_trainset):
+            active_trainset = active_trainset[start_idx:]
+            logger.info(f"Resuming from Test Case {args.start_index}...")
+        else:
+             logger.warning("Start index out of range.")
+             return
 
     if not active_trainset:
         logger.warning("No examples found matching the filter.")
@@ -137,6 +159,10 @@ def run_benchmark():
     time.sleep(0.5) # Initial short delay
 
     for i, example in enumerate(active_trainset):
+        # Adjust index for display if we skipped some
+        display_index = i + (args.start_index if args.start_index > 0 else 1) 
+        if args.filter: display_index = i + 1 # Reset matching logic if filtering by string
+
         user_input = example.user_input
         expected_scenario = example.scenario_id
         expected_problem = example.problem_id
@@ -151,16 +177,20 @@ def run_benchmark():
         if cached_response and not args.no_cache:
             response_text = cached_response
             is_cache_hit = True
-            logger.info(f"\n--- Test Case {i+1}: {expected_scenario} + {expected_problem} (⚡ Cache Hit) ---")
+            logger.info(f"\n--- Test Case {display_index}: {expected_scenario} + {expected_problem} (⚡ Cache Hit) ---")
         else:
-            time.sleep(2) # Reduced delay for non-cached items, rely on retry logic
-            logger.info(f"\n--- Test Case {i+1}: {expected_scenario} + {expected_problem} (🌐 API Call) ---")
+            time.sleep(args.delay) # Use configured delay
+            logger.info(f"\n--- Test Case {display_index}: {expected_scenario} + {expected_problem} (🌐 API Call) ---")
             
-            # Retry loop for Rate Limiting
-            max_retries = 3
+            # Retry loop for Rate Limiting and Server Errors
+            max_retries = 5
             for attempt in range(max_retries):
                 try:
-                    response = model.generate_content([SYSTEM_PROMPT, f"User Input: {user_input}"])
+                    response = client.models.generate_content(
+                        model=MODEL_NAME,
+                        contents=[SYSTEM_PROMPT, f"User Input: {user_input}"],
+                        config=genai.types.GenerateContentConfig(response_mime_type="application/json")
+                    )
                     response_text = response.text.strip()
                     
                     # Update Cache
@@ -170,9 +200,11 @@ def run_benchmark():
                     break # Success
 
                 except Exception as e:
-                    if "429" in str(e):
-                        wait_time = 60 * (attempt + 1)
-                        logger.warning(f"⚠️ Rate Limit Hit. Waiting {wait_time}s before retry ({attempt+1}/{max_retries})...")
+                    error_str = str(e)
+                    if "429" in error_str or "503" in error_str:
+                        wait_time = 30 * (attempt + 1)
+                        if "503" in error_str: wait_time += 10 # Add extra buffer for overload
+                        logger.warning(f"⚠️ API issues ({error_str[:50]})... Waiting {wait_time}s before retry ({attempt+1}/{max_retries})...")
                         time.sleep(wait_time)
                     else:
                         logger.error(f"API Error: {e}")
@@ -183,19 +215,38 @@ def run_benchmark():
 
         # Validating Response
         try:
-            # Clean JSON
-            clean_text = response_text
-            if clean_text.startswith("```json"):
-                clean_text = clean_text[7:]
-            if clean_text.endswith("```"):
-                clean_text = clean_text[:-3]
+            # Clean JSON using Regex
+            json_match = re.search(r"```json\s*(\{.*?\})\s*```", response_text, re.DOTALL)
+            if json_match:
+                clean_text = json_match.group(1)
+            else:
+                 # Fallback
+                start = response_text.find('{')
+                end = response_text.rfind('}')
+                if start != -1 and end != -1:
+                    clean_text = response_text[start:end+1]
+                else:
+                    raise ValueError("No JSON found")
 
             data = json.loads(clean_text)
             passed_format += 1
             
             # Logic Check
-            detected_scenario = data.get("analysis", {}).get("detected_scenario", {}).get("id")
-            detected_problem = data.get("analysis", {}).get("detected_problem", {}).get("id")
+            analysis = data.get("analysis", {})
+            if isinstance(analysis, list):
+                logger.warning(f"⚠️ 'analysis' is a list, taking first item if available. Data: {analysis}")
+                analysis = analysis[0] if analysis else {}
+            
+            detected_scenario_obj = analysis.get("detected_scenario", {})
+            detected_problem_obj = analysis.get("detected_problem", {})
+
+            if isinstance(detected_scenario_obj, list):
+                 detected_scenario_obj = detected_scenario_obj[0] if detected_scenario_obj else {}
+            if isinstance(detected_problem_obj, list):
+                 detected_problem_obj = detected_problem_obj[0] if detected_problem_obj else {}
+
+            detected_scenario = detected_scenario_obj.get("id")
+            detected_problem = detected_problem_obj.get("id")
             
             # Flexible matching
             scenario_match = expected_scenario in detected_scenario if detected_scenario else False

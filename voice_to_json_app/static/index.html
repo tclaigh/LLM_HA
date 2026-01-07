@@ -35,95 +35,131 @@
     </style>
 </head>
 
-<body class="bg-slate-50 text-slate-800 h-screen flex flex-col items-center justify-center p-4">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col items-center justify-center p-4">
 
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-        <!-- Header -->
-        <div class="bg-indigo-600 p-6 text-center">
-            <h1 class="text-2xl font-bold text-white">AI 助聽器助手</h1>
-            <p class="text-indigo-200 text-sm mt-1">告訴我您現在聽到的聲音有什麼問題</p>
+    <!-- Wrapper for Side-by-Side Layout -->
+    <div class="flex flex-col md:flex-row gap-6 items-start max-w-6xl w-full justify-center">
+
+        <!-- LEFT: Main Card (Original) -->
+        <div id="mainCard" class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden shrink-0">
+            <!-- Header -->
+            <div class="bg-indigo-600 p-6 text-center">
+                <h1 class="text-2xl font-bold text-white">AI 助聽器助手</h1>
+                <p class="text-indigo-200 text-sm mt-1">告訴我您現在聽到的聲音有什麼問題</p>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-8 flex flex-col items-center">
+
+                <!-- Input Mode Toggle -->
+                <div class="flex bg-slate-100 rounded-full p-1 mb-8">
+                    <button id="modeVoice"
+                        class="px-6 py-2 rounded-full text-sm font-medium bg-white shadow text-indigo-600 transition-all">語音輸入</button>
+                    <button id="modeText"
+                        class="px-6 py-2 rounded-full text-sm font-medium text-slate-500 hover:text-indigo-600 transition-all">文字輸入</button>
+                </div>
+
+                <!-- Voice Input Section -->
+                <div id="voiceSection" class="flex flex-col items-center w-full">
+                    <!-- Status Text -->
+                    <div id="statusText" class="mb-8 text-slate-500 font-medium h-6">準備就緒</div>
+
+                    <!-- Record Button -->
+                    <button id="recordBtn"
+                        class="w-24 h-24 rounded-full bg-slate-100 border-4 border-slate-200 flex items-center justify-center transition-all duration-300 hover:bg-slate-200 focus:outline-none">
+                        <div id="micIcon" class="w-8 h-8 text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 1.5a3 3 0 013 3v1.5a3 3 0 01-6 0v-1.5a3 3 0 013-3z" />
+                            </svg>
+                        </div>
+                        <div id="stopIcon" class="w-8 h-8 text-white hidden">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <p class="mt-4 text-xs text-slate-400">點擊開始錄音</p>
+                </div>
+
+                <!-- Text Input Section -->
+                <div id="textSection" class="hidden flex flex-col items-center w-full space-y-4">
+                    <textarea id="textInput"
+                        class="w-full h-32 p-4 rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none resize-none text-sm"
+                        placeholder="請詳細描述您遇到的聽力問題..."></textarea>
+                    <button id="submitTextBtn"
+                        class="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        提交分析
+                    </button>
+                    <div id="textStatus" class="text-slate-500 text-sm h-5"></div>
+                </div>
+            </div>
+
+            <!-- Result Area -->
+            <div id="resultArea" class="bg-slate-50 p-6 border-t border-slate-100 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-semibold text-slate-700">分析結果</h3>
+                    <span id="emotionTag"
+                        class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">Analysis</span>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                    <div class="bg-white p-3 rounded border border-slate-200">
+                        <span class="text-xs text-slate-400 block mb-1">使用者說：</span>
+                        <p id="transcriptText" class="text-slate-800">...</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <span class="text-xs text-slate-400 block mb-1">偵測場景</span>
+                            <p id="scenarioText" class="font-medium text-indigo-600">...</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <span class="text-xs text-slate-400 block mb-1">識別問題</span>
+                            <p id="problemText" class="font-medium text-red-500">...</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 p-4 rounded border border-indigo-100 mt-2">
+                        <span
+                            class="text-xs text-indigo-400 block mb-2 font-semibold tracking-wider uppercase">建議調整參數</span>
+                        <pre id="adjustmentJson" class="text-xs text-indigo-800 font-mono whitespace-pre-wrap">...</pre>
+                    </div>
+
+                    <!-- Toggle Button (Controls Right Panel) -->
+                    <div class="mt-4">
+                        <button onclick="toggleThinking()"
+                            class="text-xs text-slate-400 hover:text-indigo-600 flex items-center gap-1 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+                            </svg>
+                            查看 AI 思考過程 (Chain of Thought)
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="p-8 flex flex-col items-center">
-
-            <!-- Input Mode Toggle -->
-            <div class="flex bg-slate-100 rounded-full p-1 mb-8">
-                <button id="modeVoice"
-                    class="px-6 py-2 rounded-full text-sm font-medium bg-white shadow text-indigo-600 transition-all">語音輸入</button>
-                <button id="modeText"
-                    class="px-6 py-2 rounded-full text-sm font-medium text-slate-500 hover:text-indigo-600 transition-all">文字輸入</button>
-            </div>
-
-            <!-- Voice Input Section -->
-            <div id="voiceSection" class="flex flex-col items-center w-full">
-                <!-- Status Text -->
-                <div id="statusText" class="mb-8 text-slate-500 font-medium h-6">準備就緒</div>
-
-                <!-- Record Button -->
-                <button id="recordBtn"
-                    class="w-24 h-24 rounded-full bg-slate-100 border-4 border-slate-200 flex items-center justify-center transition-all duration-300 hover:bg-slate-200 focus:outline-none">
-                    <div id="micIcon" class="w-8 h-8 text-slate-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 1.5a3 3 0 013 3v1.5a3 3 0 01-6 0v-1.5a3 3 0 013-3z" />
-                        </svg>
-                    </div>
-                    <div id="stopIcon" class="w-8 h-8 text-white hidden">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
-                        </svg>
-                    </div>
-                </button>
-
-                <p class="mt-4 text-xs text-slate-400">點擊開始錄音</p>
-            </div>
-
-            <!-- Text Input Section -->
-            <div id="textSection" class="hidden flex flex-col items-center w-full space-y-4">
-                <textarea id="textInput"
-                    class="w-full h-32 p-4 rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none resize-none text-sm"
-                    placeholder="請詳細描述您遇到的聽力問題..."></textarea>
-                <button id="submitTextBtn"
-                    class="w-full py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    提交分析
-                </button>
-                <div id="textStatus" class="text-slate-500 text-sm h-5"></div>
-            </div>
-        </div>
-
-        <!-- Result Area -->
-        <div id="resultArea" class="bg-slate-50 p-6 border-t border-slate-100 hidden">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-semibold text-slate-700">分析結果</h3>
-                <span id="emotionTag" class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">Analysis</span>
-            </div>
-
-            <div class="space-y-3 text-sm">
-                <div class="bg-white p-3 rounded border border-slate-200">
-                    <span class="text-xs text-slate-400 block mb-1">使用者說：</span>
-                    <p id="transcriptText" class="text-slate-800">...</p>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white p-3 rounded border border-slate-200">
-                        <span class="text-xs text-slate-400 block mb-1">偵測場景</span>
-                        <p id="scenarioText" class="font-medium text-indigo-600">...</p>
-                    </div>
-                    <div class="bg-white p-3 rounded border border-slate-200">
-                        <span class="text-xs text-slate-400 block mb-1">識別問題</span>
-                        <p id="problemText" class="font-medium text-red-500">...</p>
-                    </div>
-                </div>
-
-                <div class="bg-indigo-50 p-4 rounded border border-indigo-100 mt-2">
-                    <span
-                        class="text-xs text-indigo-400 block mb-2 font-semibold tracking-wider uppercase">建議調整參數</span>
-                    <pre id="adjustmentJson" class="text-xs text-indigo-800 font-mono whitespace-pre-wrap">...</pre>
-                </div>
+        <!-- RIGHT: Thinking Process Panel (New) -->
+        <div id="thinkingPanel"
+            class="hidden md:w-96 w-full h-[600px] bg-slate-800 text-slate-200 rounded-2xl shadow-xl p-6 flex flex-col transition-all duration-300">
+            <h3 class="text-indigo-400 font-semibold mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                </svg>
+                AI 推理引擎
+            </h3>
+            <div id="thinkingBox"
+                class="text-xs font-mono whitespace-pre-wrap overflow-y-auto flex-1 pr-2 text-slate-300 leading-relaxed">
+                Loading thought process...
             </div>
         </div>
     </div>
@@ -303,7 +339,38 @@
 
             // Format JSON for display
             document.getElementById('adjustmentJson').innerText = JSON.stringify(data.adjustment, null, 2);
+
+            // Display Thought Process
+            const thinkingContent = data.thought_process?.thinking_content || "No detailed thinking process available.";
+            document.getElementById('thinkingBox').innerText = thinkingContent;
         }
+
+        function toggleThinking() {
+            const panel = document.getElementById('thinkingPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                syncHeight();
+            }
+        }
+
+        function syncHeight() {
+            const mainCard = document.getElementById('mainCard');
+            const panel = document.getElementById('thinkingPanel');
+            if (!panel.classList.contains('hidden')) {
+                // Sync height to match Main Card
+                panel.style.height = `${mainCard.offsetHeight}px`;
+            }
+        }
+
+        // Add Resize Observer to keep in sync if main card changes size
+        const resizeObserver = new ResizeObserver(() => {
+            syncHeight();
+        });
+        resizeObserver.observe(document.getElementById('mainCard'));
+
+        // Also sync on window resize
+        window.addEventListener('resize', syncHeight);
+
     </script>
 </body>
 

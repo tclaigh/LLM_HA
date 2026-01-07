@@ -1,0 +1,186 @@
+{
+    "mappings": {
+        "#37": {
+            "problem_description": "Difficulty hearing in noisy environments (e.g., restaurant) or Reverberant spaces (e.g., Church, Hall)",
+            "adjustment": {
+                "action_summary": "Maximize noise reduction and focus directionality to front.",
+                "parameters": {
+                    "noise_reduction": "max",
+                    "directionality": "narrow",
+                    "gain_low_freq": "-3",
+                    "impulse_noise_reduction": "on"
+                }
+            }
+        },
+        "#51": {
+            "problem_description": "Difficulty hearing speech from behind (e.g., in car)",
+            "adjustment": {
+                "action_summary": "Broaden microphone pickup pattern.",
+                "parameters": {
+                    "directionality": "omnidirectional",
+                    "gain_low_freq": "-5",
+                    "noise_reduction": "medium",
+                    "speech_enhancement": "on"
+                }
+            }
+        },
+        "#76": {
+            "problem_description": "Wind noise interference",
+            "adjustment": {
+                "action_summary": "Maximize wind block features.",
+                "parameters": {
+                    "wind_block": "max",
+                    "gain_low_freq": "-2",
+                    "streaming_mix": "100% phone",
+                    "noise_reduction": "high"
+                }
+            }
+        },
+        "#11": {
+            "problem_description": "Music sounds distorted or unpleasant",
+            "adjustment": {
+                "action_summary": "Enable linear processing for music.",
+                "parameters": {
+                    "program": "music",
+                    "feedback_cancellation": "low",
+                    "noise_reduction": "off",
+                    "gain_master": "-4",
+                    "compression": "linear"
+                }
+            }
+        },
+        "#4": {
+            "problem_description": "Soft sounds are too loud (e.g., clock ticking, fridge buzzing in quiet room)",
+            "adjustment": {
+                "action_summary": "Increase expansion to suppress soft background noise.",
+                "parameters": {
+                    "expansion": "strong",
+                    "gain_soft_sounds": "-3",
+                    "gain_low_freq": "-2"
+                }
+            }
+        },
+        "#36": {
+            "problem_description": "Sound is tinny or sharp",
+            "adjustment": {
+                "action_summary": "Reduce high frequency gain.",
+                "parameters": {
+                    "gain_high_freq": "-4",
+                    "sound_recover": "adjust_corner_freq",
+                    "treble": "reduce"
+                }
+            }
+        },
+        "#10": {
+            "problem_description": "Difficulty utilizing phone",
+            "adjustment": {
+                "action_summary": "Boost speech frequencies for phone usage.",
+                "parameters": {
+                    "program": "phone_acoustic",
+                    "gain_mid_freq": "+3",
+                    "noise_reduction": "low"
+                }
+            }
+        },
+        "#19": {
+            "problem_description": "Sounds are too loud / Painful",
+            "adjustment": {
+                "action_summary": "Reduce maximum power output and gain for loud sounds.",
+                "parameters": {
+                    "noise_reduction": "max",
+                    "gain_loud_sounds": "-5",
+                    "mpo": "-3"
+                }
+            }
+        },
+        "#26": {
+            "problem_description": "Imbalance between ears",
+            "adjustment": {
+                "action_summary": "Adjust balance to favor the quieter side.",
+                "parameters": {
+                    "balance_control": "adjust_right_+2dB",
+                    "gain_master_right": "+2",
+                    "gain_master_left": "0"
+                }
+            }
+        },
+        "#78": {
+            "problem_description": "Difficulty hearing form a distance",
+            "adjustment": {
+                "action_summary": "Increase gain for soft/distant sounds.",
+                "parameters": {
+                    "gain_soft_sounds": "+3",
+                    "expansion": "weak",
+                    "directionality": "omnidirectional"
+                }
+            }
+        },
+        "#8": {
+            "problem_description": "TV clarity issues",
+            "adjustment": {
+                "action_summary": "Optimize equalization for TV speech.",
+                "parameters": {
+                    "program": "tv_acoustic",
+                    "gain_mid_freq": "+4",
+                    "gain_low_freq": "-3"
+                }
+            }
+        },
+        "#28": {
+            "problem_description": "Unwanted LOUD sounds (Traffic, Construction, Engine) - NOT for quiet room sounds like clock/fridge",
+            "adjustment": {
+                "action_summary": "Suppress steady-state noise.",
+                "parameters": {
+                    "noise_reduction": "high",
+                    "directionality": "split_focus",
+                    "gain_low_freq": "-5"
+                }
+            }
+        },
+        "#5": {
+            "problem_description": "Difficulty hearing certain people (soft voices) - NOT due to environment",
+            "adjustment": {
+                "action_summary": "Boost soft sounds and compress dynamic range.",
+                "parameters": {
+                    "compression": "high",
+                    "gain_soft_sounds": "+4",
+                    "streaming_mix": "increase_stream_volume"
+                }
+            }
+        },
+        "#75": {
+            "problem_description": "Difficulty hearing from a distance",
+            "adjustment": {
+                "action_summary": "Focus on distant speaker.",
+                "parameters": {
+                    "program": "lecture",
+                    "directionality": "narrow_front",
+                    "noise_reduction": "medium",
+                    "gain_mid_freq": "+3"
+                }
+            }
+        },
+        "#2": {
+            "problem_description": "Sudden loud noises (startle)",
+            "adjustment": {
+                "action_summary": "Suppress sudden impulse noises.",
+                "parameters": {
+                    "impulse_noise_reduction": "max",
+                    "mpo": "-5",
+                    "attack_time": "fast"
+                }
+            }
+        },
+        "#53": {
+            "problem_description": "Headache / Fatigue due to noise",
+            "adjustment": {
+                "action_summary": "Maximize comfort and reduce fatigue.",
+                "parameters": {
+                    "noise_reduction": "max",
+                    "gain_master": "-3",
+                    "comfort_mode": "on"
+                }
+            }
+        }
+    }
+}

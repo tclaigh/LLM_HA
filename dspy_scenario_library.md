@@ -27,7 +27,7 @@
 *   **情境**: 餐廳、咖啡廳或繁忙的商店中與一人交談。
 *   **挑戰**: 背景噪音掩蓋語音 (SNR 降低)，需要方向性麥克風和降噪功能。
 *   **相關問題 (Bennett Mapping)**:
-    *   **[音質]** #37 The HA owner gets frustrated as the hearing aid doesn’t work well in noisy environments ★ (Top Reported Problem)
+    *   **[音質]** #37 Difficulty hearing in noisy environments (e.g., Speech in Noise) ★ (Top Reported Problem)
     *   **[音質]** #53 Loudness of background noise leaves them with a headache
     *   **[音質]** #28 The hearing aid picks up sounds that the HA owner does not want to hear (e.g., cutlery clinking)
 
@@ -65,7 +65,7 @@
 *   **情境**: 雞尾酒會、繁忙餐廳聚餐。
 *   **挑戰**: 雞尾酒會效應 (Cocktail Party Effect)，極需信噪比提升。
 *   **相關問題 (Bennett Mapping)**:
-    *   **[音質]** #37 Frustrated as HA doesn’t work well in noisy environments ★
+    *   **[音質]** #37 Difficulty hearing in noisy environments ★
     *   **[感受]** #63 Doesn’t wear HA as they feel they don’t need to hear everything (Withdrawal from social noise)
     *   **[音質]** #53 Background noise causes headache
 

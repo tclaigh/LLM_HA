@@ -402,5 +402,74 @@ trainset = [
                 "program": "outdoor"
             }
         }
+    ).with_inputs("user_input"),
+
+    # Conflict Case: Sharpness (#36) vs Intelligibility (#37)
+    dspy.Example(
+        user_input="我覺得聲音太尖了，很刺耳，但在吵雜的地方我又聽不清楚朋友說話。",
+        scenario_id="SC-02",
+        problem_id="#36", # Primary complaint implies #36, but context includes #37
+        reasoning="User reports 'sharp/tinny' sound (#36) but also struggles to hear speech in noise (#37). CONFLICT DETECTED: Reducing highs for comfort might hurt speech clarity. Strategy: Trade-off. Cut extreme highs (>6kHz) for comfort, but BOOST mid-highs (2-4kHz) for intelligibility. Use 'Sound Recover' (Frequency Compression) to move high frequency cues to a lower audible range.",
+        adjustment={
+            "action_summary": "Trade-off: Soften extreme highs but boost speech frequencies.",
+            "parameters": {
+                "gain_high_freq": "-3",
+                "gain_mid_freq": "+3",
+                "sound_recover": "strong",
+                "noise_reduction": "medium"
+            }
+        }
+    ).with_inputs("user_input"),
+
+    # Emotion Case: High Frustration (Anger)
+    dspy.Example(
+        user_input="(憤怒) 我真的受夠了！這助聽器一點用都沒有，我在開會的時候完全聽不到老闆在說什麼！",
+        scenario_id="SC-06", # Meeting
+        problem_id="#37",
+        reasoning="User expresses strong ANGER/FRUSTRATION. Context is a meeting (SC-06). Problem is lack of speech clarity. Strategy: Due to high emotion, apply AGGRESSIVE adjustments. Maximize Speech Enhancement and Directionality. Do not be conservative.",
+        adjustment={
+            "action_summary": "Aggressive speech boost due to user frustration.",
+            "parameters": {
+                "program": "meeting",
+                "speech_enhancement": "max",
+                "directionality": "narrow_front",
+                "noise_reduction": "high",
+                "gain_master": "+2"
+            }
+        }
+    ).with_inputs("user_input"),
+    
+    # Emergency Comfort Case: Poor Quality + Anger
+    dspy.Example(
+        user_input="爛透了，音質好差",
+        scenario_id="Global",
+        problem_id="#19", # Mapping to #19 for Comfort Mode despite generic "Quality" complaint
+        reasoning="User input is short and highly negative ('Sucks/Terrible'). While 'Sound Quality' implies #11 or #36, the high emotion requires IMMEDIATE RELIEF (Emergency Comfort Rule). Therefore, force map to #19 (Too Loud/Painful) to activate Maximum Noise Reduction and Gain Reduction.",
+        adjustment={
+            "action_summary": "EMERGENCY: Maximize comfort due to negative user feedback.",
+            "parameters": {
+                "noise_reduction": "max",
+                "gain_master": "-3",
+                "treble": "reduce",
+                "sound_quality": "warm"
+            }
+        }
+    ).with_inputs("user_input"),
+    
+    # Emergency Comfort Case (English)
+    dspy.Example(
+        user_input="Terrible, sound quality is bad",
+        scenario_id="Global",
+        problem_id="#19",
+        reasoning="User input is short and highly negative ('Terrible'). Emergency Comfort Rule applies. Force map to #19 (Too Loud/Painful) for immediate relief.",
+        adjustment={
+            "action_summary": "EMERGENCY: Maximize comfort.",
+            "parameters": {
+                "noise_reduction": "max",
+                "gain_master": "-3",
+                "treble": "reduce",
+                "sound_quality": "warm"
+            }
+        }
     ).with_inputs("user_input")
 ]
