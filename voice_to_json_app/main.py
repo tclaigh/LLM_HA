@@ -104,6 +104,30 @@ except FileNotFoundError:
     ADJUSTMENT_RULES_CONTENT = "{}"
     logger.warning(f"{ADJUSTMENT_RULES_PATH} not found.")
 
+# Load Knowledge Base (Stage 2)
+def load_knowledge_base():
+    kb_content = ""
+    # Critical files for system prompt injection
+    kb_files = [
+        "knowledge_base/clinical_guidelines/AAA_guidelines.md",
+        "knowledge_base/parameter_standards/mpo_standards.md",
+        "knowledge_base/clinical_guidelines/NAL-NL2.md"
+    ]
+    for file_rel_path in kb_files:
+        full_path = PROJECT_ROOT / file_rel_path
+        if full_path.exists():
+            try:
+                with open(full_path, "r", encoding="utf-8") as f:
+                    # Add file header and content
+                    filename = full_path.name
+                    kb_content += f"\n\n### Clinical Standard: {filename}\n{f.read()}\n"
+                    logger.info(f"Loaded Knowledge Base file: {filename}")
+            except Exception as e:
+                logger.error(f"Failed to read KB file {filename}: {e}")
+    return kb_content
+
+KNOWLEDGE_BASE_CONTENT = load_knowledge_base()
+
 import sys
 
 # Add parent directory to path to import dspy_trainset
@@ -219,6 +243,9 @@ PRIORITIZE these rules over general inference.
 <ADJUSTMENT_RULES>
 {ADJUSTMENT_RULES_CONTENT}
 </ADJUSTMENT_RULES>
+
+**CLINICAL KNOWLEDGE BASE (STRICT ADHERENCE REQUIRED):**
+{KNOWLEDGE_BASE_CONTENT}
 
 **Instructions:**
 1. **Analyze Audio**: Listen to the user's voice input. Transcribe the text.
