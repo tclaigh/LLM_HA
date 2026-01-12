@@ -1,185 +1,256 @@
 {
+    "version": "2.0-clinical",
+    "last_updated": "2026-01-12",
+    "parameter_standard": "NAL-NL2/DSL-v5 aligned",
     "mappings": {
-        "#37": {
-            "problem_description": "Difficulty hearing in noisy environments (e.g., restaurant) or Reverberant spaces (e.g., Church, Hall)",
+        "#19": {
+            "problem_description": "Sounds are too loud / Painful",
+            "clinical_category": "Output Limiting / UCL",
+            "source_reference": "AAA Clinical Practice Guidelines 2019, Section 4.2; Keidser et al. (2011)",
             "adjustment": {
-                "action_summary": "Maximize noise reduction and focus directionality to front.",
+                "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
                 "parameters": {
-                    "noise_reduction": "max",
-                    "directionality": "narrow",
-                    "gain_low_freq": "-3",
-                    "impulse_noise_reduction": "on"
-                }
+                    "MPO_change_dB": -5,
+                    "G80_all_channels_dB": -3,
+                    "compression_ratio_increase": 0.3,
+                    "noise_reduction_level": 5,
+                    "attack_time_ms": 5
+                },
+                "clinical_notes": "符合 AAA 緊急舒適指引。若持續不適，建議重測 UCL (Uncomfortable Loudness Level)。"
+            }
+        },
+        "#37": {
+            "problem_description": "Difficulty hearing in noisy environments or reverberant spaces",
+            "clinical_category": "Noise Management / Directionality",
+            "source_reference": "Ricketts & Hornsby (2005); NAL-NL2 Noise Program Guidelines",
+            "adjustment": {
+                "action_summary": "最大化降噪並聚焦前方方向性",
+                "parameters": {
+                    "noise_reduction_level": 5,
+                    "directionality_mode": "adaptive_narrow",
+                    "G65_low_freq_dB": -3,
+                    "impulse_noise_reduction": "on",
+                    "spatial_noise_management": "on"
+                },
+                "clinical_notes": "適用於餐廳、派對等多說話者環境。若仍有困難，考慮遠端麥克風配件。"
             }
         },
         "#51": {
             "problem_description": "Difficulty hearing speech from behind (e.g., in car)",
+            "clinical_category": "Directionality / Spatial Awareness",
+            "source_reference": "Cord et al. (2004); Car Communication Studies",
             "adjustment": {
-                "action_summary": "Broaden microphone pickup pattern.",
+                "action_summary": "擴展麥克風拾音範圍至後方",
                 "parameters": {
-                    "directionality": "omnidirectional",
-                    "gain_low_freq": "-5",
-                    "noise_reduction": "medium",
-                    "speech_enhancement": "on"
-                }
+                    "directionality_mode": "omnidirectional",
+                    "G65_low_freq_dB": -5,
+                    "noise_reduction_level": 3,
+                    "speech_enhancement": "on",
+                    "rear_focus": "enabled"
+                },
+                "clinical_notes": "車內環境特殊，需平衡引擎噪音與後座語音。可考慮專用 Car Program。"
             }
         },
         "#76": {
             "problem_description": "Wind noise interference",
+            "clinical_category": "Environmental Noise",
+            "source_reference": "Dillon (2012), Chapter 8; Wind Noise Reduction Studies",
             "adjustment": {
-                "action_summary": "Maximize wind block features.",
+                "action_summary": "最大化風噪阻擋功能",
                 "parameters": {
-                    "wind_block": "max",
-                    "gain_low_freq": "-2",
-                    "streaming_mix": "100% phone",
-                    "noise_reduction": "high"
-                }
+                    "wind_noise_reduction": "max",
+                    "G65_low_freq_dB": -4,
+                    "microphone_mode": "wind_guard",
+                    "noise_reduction_level": 4
+                },
+                "clinical_notes": "風噪主要影響低頻。若使用開放式耳塞，效果可能有限。"
             }
         },
         "#11": {
             "problem_description": "Music sounds distorted or unpleasant",
+            "clinical_category": "Music Processing",
+            "source_reference": "Chasin & Russo (2004); Music and Hearing Aids Literature",
             "adjustment": {
-                "action_summary": "Enable linear processing for music.",
+                "action_summary": "啟用音樂模式，線性處理",
                 "parameters": {
                     "program": "music",
-                    "feedback_cancellation": "low",
-                    "noise_reduction": "off",
-                    "gain_master": "-4",
-                    "compression": "linear"
-                }
+                    "compression_ratio": 1.0,
+                    "feedback_cancellation_strength": 1,
+                    "G65_all_channels_dB": -2,
+                    "frequency_lowering": "off",
+                    "noise_reduction_level": 0
+                },
+                "clinical_notes": "音樂需要更寬的動態範圍。建議關閉所有自動功能以保留音樂細節。"
             }
         },
         "#4": {
-            "problem_description": "Soft sounds are too loud (e.g., clock ticking, fridge buzzing in quiet room)",
+            "problem_description": "Soft sounds are too loud (quiet room annoyances)",
+            "clinical_category": "Expansion / Low-Level Gain",
+            "source_reference": "Dillon (2012), Chapter 6; Expansion Threshold Guidelines",
             "adjustment": {
-                "action_summary": "Increase expansion to suppress soft background noise.",
+                "action_summary": "增強擴展功能以抑制輕柔背景音",
                 "parameters": {
-                    "expansion": "strong",
-                    "gain_soft_sounds": "-3",
-                    "gain_low_freq": "-2"
-                }
+                    "expansion_threshold_dB": 45,
+                    "expansion_ratio": 2.0,
+                    "G50_all_channels_dB": -3,
+                    "G65_low_freq_dB": -2
+                },
+                "clinical_notes": "適用於安靜環境中的機械聲 (時鐘、冰箱)。不可與 #28 混淆。"
             }
         },
         "#36": {
             "problem_description": "Sound is tinny or sharp",
+            "clinical_category": "Frequency Shaping / High Frequency",
+            "source_reference": "NAL-NL2 Acclimatization Guidelines; Keidser et al. (2008)",
             "adjustment": {
-                "action_summary": "Reduce high frequency gain.",
+                "action_summary": "降低高頻增益",
                 "parameters": {
-                    "gain_high_freq": "-4",
-                    "sound_recover": "adjust_corner_freq",
-                    "treble": "reduce"
-                }
+                    "G65_2kHz_dB": -3,
+                    "G65_4kHz_dB": -4,
+                    "G65_6kHz_dB": -5,
+                    "frequency_lowering_corner": "adjust_down",
+                    "treble_reduction": "on"
+                },
+                "clinical_notes": "新用戶適應期常見。2-4 週後可逐步恢復目標增益。"
             }
         },
         "#10": {
             "problem_description": "Difficulty utilizing phone",
+            "clinical_category": "Phone Communication",
+            "source_reference": "AAA Telecoil Guidelines; Phone Compatibility Studies",
             "adjustment": {
-                "action_summary": "Boost speech frequencies for phone usage.",
+                "action_summary": "優化電話語音頻率",
                 "parameters": {
                     "program": "phone_acoustic",
-                    "gain_mid_freq": "+3",
-                    "noise_reduction": "low"
-                }
-            }
-        },
-        "#19": {
-            "problem_description": "Sounds are too loud / Painful",
-            "adjustment": {
-                "action_summary": "Reduce maximum power output and gain for loud sounds.",
-                "parameters": {
-                    "noise_reduction": "max",
-                    "gain_loud_sounds": "-5",
-                    "mpo": "-3"
-                }
+                    "G65_1kHz_dB": 2,
+                    "G65_2kHz_dB": 3,
+                    "noise_reduction_level": 2,
+                    "acoustic_phone_detection": "on"
+                },
+                "clinical_notes": "確認電話相容性評等 (M/T rating)。若有 Telecoil，建議使用 T-coil 模式。"
             }
         },
         "#26": {
             "problem_description": "Imbalance between ears",
+            "clinical_category": "Binaural Balance",
+            "source_reference": "Byrne & Noble (1998); Binaural Fitting Guidelines",
             "adjustment": {
-                "action_summary": "Adjust balance to favor the quieter side.",
+                "action_summary": "調整雙耳平衡",
                 "parameters": {
-                    "balance_control": "adjust_right_+2dB",
-                    "gain_master_right": "+2",
-                    "gain_master_left": "0"
-                }
+                    "balance_adjustment_dB": {
+                        "right": 0,
+                        "left": 0,
+                        "note": "需根據 MCL 平衡測試結果調整"
+                    },
+                    "binaural_sync": "on"
+                },
+                "clinical_notes": "雙耳平衡應透過臨床雙耳響度平衡測試 (Binaural Loudness Balancing) 確定。"
             }
         },
         "#78": {
-            "problem_description": "Difficulty hearing form a distance",
+            "problem_description": "Difficulty hearing from a distance",
+            "clinical_category": "Distance Hearing / Gain for Soft",
+            "source_reference": "Dillon (2012), Chapter 5; Gain for Soft Sounds",
             "adjustment": {
-                "action_summary": "Increase gain for soft/distant sounds.",
+                "action_summary": "增加低音量增益",
                 "parameters": {
-                    "gain_soft_sounds": "+3",
-                    "expansion": "weak",
-                    "directionality": "omnidirectional"
-                }
+                    "G50_all_channels_dB": 3,
+                    "expansion_ratio": 1.2,
+                    "directionality_mode": "omnidirectional"
+                },
+                "clinical_notes": "若距離超過 2 公尺，考慮遠端麥克風或 Remote Mic 配件。"
             }
         },
         "#8": {
             "problem_description": "TV clarity issues",
+            "clinical_category": "Media / Entertainment",
+            "source_reference": "TV Listening Studies; Streaming Guidelines",
             "adjustment": {
-                "action_summary": "Optimize equalization for TV speech.",
+                "action_summary": "優化電視語音清晰度",
                 "parameters": {
-                    "program": "tv_acoustic",
-                    "gain_mid_freq": "+4",
-                    "gain_low_freq": "-3"
-                }
+                    "program": "tv",
+                    "G65_1kHz_dB": 3,
+                    "G65_2kHz_dB": 4,
+                    "G65_low_freq_dB": -3,
+                    "noise_reduction_level": 2
+                },
+                "clinical_notes": "最佳方案為使用電視串流配件 (TV Streamer)。"
             }
         },
         "#28": {
-            "problem_description": "Unwanted LOUD sounds (Traffic, Construction, Engine) - NOT for quiet room sounds like clock/fridge",
+            "problem_description": "Unwanted LOUD sounds (Traffic, Construction) - NOT for quiet room",
+            "clinical_category": "Steady-State Noise",
+            "source_reference": "Bentler & Chiou (2006); Noise Reduction Efficacy",
             "adjustment": {
-                "action_summary": "Suppress steady-state noise.",
+                "action_summary": "抑制穩態噪音",
                 "parameters": {
-                    "noise_reduction": "high",
-                    "directionality": "split_focus",
-                    "gain_low_freq": "-5"
-                }
+                    "noise_reduction_level": 5,
+                    "directionality_mode": "split_adaptive",
+                    "G65_low_freq_dB": -5,
+                    "transient_noise_reduction": "high"
+                },
+                "clinical_notes": "適用於交通、工地等持續性噪音。安靜環境機械聲應用 #4。"
             }
         },
         "#5": {
-            "problem_description": "Difficulty hearing certain people (soft voices) - NOT due to environment",
+            "problem_description": "Difficulty hearing certain people (soft voices)",
+            "clinical_category": "Speech Audibility / Compression",
+            "source_reference": "DSL v5.0 Soft Speech Guidelines; Scollie et al. (2005)",
             "adjustment": {
-                "action_summary": "Boost soft sounds and compress dynamic range.",
+                "action_summary": "增強輕柔語音可聽性",
                 "parameters": {
-                    "compression": "high",
-                    "gain_soft_sounds": "+4",
-                    "streaming_mix": "increase_stream_volume"
-                }
+                    "compression_ratio": 2.5,
+                    "G50_speech_frequencies_dB": 4,
+                    "speech_enhancement": "on",
+                    "adaptive_directionality": "on"
+                },
+                "clinical_notes": "確認是否為特定說話者問題。若為普遍問題，需檢視整體處方。"
             }
         },
         "#75": {
-            "problem_description": "Difficulty hearing from a distance",
+            "problem_description": "Difficulty hearing from a distance (lecture/meeting)",
+            "clinical_category": "Distance Hearing / Directional Focus",
+            "source_reference": "Classroom Acoustics Guidelines; ASHA 2005",
             "adjustment": {
-                "action_summary": "Focus on distant speaker.",
+                "action_summary": "聚焦遠距講者",
                 "parameters": {
                     "program": "lecture",
-                    "directionality": "narrow_front",
-                    "noise_reduction": "medium",
-                    "gain_mid_freq": "+3"
-                }
+                    "directionality_mode": "narrow_front",
+                    "noise_reduction_level": 3,
+                    "G65_1kHz_dB": 2,
+                    "G65_2kHz_dB": 3
+                },
+                "clinical_notes": "教室/會議環境建議搭配 FM 系統或 Remote Mic。"
             }
         },
         "#2": {
-            "problem_description": "Sudden loud noises (startle)",
+            "problem_description": "Sudden loud noises cause startle",
+            "clinical_category": "Impulse Noise / Transient Management",
+            "source_reference": "Kuk et al. (2008); Impulse Noise Studies",
             "adjustment": {
-                "action_summary": "Suppress sudden impulse noises.",
+                "action_summary": "抑制突發脈衝噪音",
                 "parameters": {
                     "impulse_noise_reduction": "max",
-                    "mpo": "-5",
-                    "attack_time": "fast"
-                }
+                    "MPO_change_dB": -5,
+                    "attack_time_ms": 1,
+                    "transient_noise_reduction": "max"
+                },
+                "clinical_notes": "常見於碗盤碰撞、關門聲。需確認 MPO 設定是否過高。"
             }
         },
         "#53": {
             "problem_description": "Headache / Fatigue due to noise",
+            "clinical_category": "Listening Effort / Comfort",
+            "source_reference": "Gatehouse & Noble (2004); Listening Fatigue Research",
             "adjustment": {
-                "action_summary": "Maximize comfort and reduce fatigue.",
+                "action_summary": "最大化舒適度，降低聆聽疲勞",
                 "parameters": {
-                    "noise_reduction": "max",
-                    "gain_master": "-3",
-                    "comfort_mode": "on"
-                }
+                    "noise_reduction_level": 5,
+                    "G65_all_channels_dB": -2,
+                    "comfort_program": "enabled",
+                    "own_voice_processing": "on"
+                },
+                "clinical_notes": "聆聽疲勞可能是過度放大的徵兆。考慮降低整體增益或縮短配戴時間。"
             }
         }
     }

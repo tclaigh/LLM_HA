@@ -145,6 +145,56 @@ JSON Output:
 }}
 """
 
+    # --- CONTRASTIVE EXAMPLES (Hard Cases) ---
+    FEW_SHOT_EXAMPLES += """
+Example (Contrastive - SC-22 Quiet Room):
+User Input: "書房很安靜，但時鐘的滴答聲讓我很煩躁，無法專心看書。"
+Analysis:
+- Scenario: SC-22 (安靜環境)
+- Problem: #4 (Soft sounds are too loud)
+- Reasoning: 雖然使用者抱怨「吵」，但關鍵是：(1)環境是「安靜的書房」(SC-22)，(2)聲源是「時鐘」（機械/背景音）。在安靜環境中的機械噪音應該用 #4 (Soft Sounds) 而非 #28 (Unwanted Noise)。#28 是用於吵雜的戶外環境。
+JSON Output:
+{{
+  "analysis": {{
+    "transcript": "書房很安靜，但時鐘的滴答聲讓我很煩躁，無法專心看書。",
+    "emotion": "Annoyed",
+    "detected_scenario": {{ "id": "SC-22", "description": "安靜環境閱讀" }},
+    "detected_problem": {{ "id": "#4", "description": "Soft sounds are too loud" }}
+  }},
+  "adjustment": {{
+    "action_summary": "增強擴展功能以抑制輕柔背景噪音",
+    "parameters": {{
+      "expansion": "strong",
+      "gain_soft_sounds": "-3",
+      "gain_low_freq": "-2"
+    }}
+  }}
+}}
+
+Example (Contrastive - Emergency/Pain):
+User Input: "這聲音爛透了！耳朵好痛，快幫我調小聲！"
+Analysis:
+- Scenario: Global (緊急情況)
+- Problem: #19 (Sounds are too loud / Painful)
+- Reasoning: 使用者使用了極端負面詞彙（「爛透了」「好痛」），這觸發了「緊急舒適規則」。無論技術上聽起來像什麼問題，當使用者表達痛苦時，必須優先降低音量 (#19)。
+JSON Output:
+{{
+  "analysis": {{
+    "transcript": "這聲音爛透了！耳朵好痛，快幫我調小聲！",
+    "emotion": "Pain/Fury",
+    "detected_scenario": {{ "id": "Global", "description": "緊急舒適需求" }},
+    "detected_problem": {{ "id": "#19", "description": "Sounds are too loud / Painful" }}
+  }},
+  "adjustment": {{
+    "action_summary": "緊急舒適模式：降低增益和最大輸出",
+    "parameters": {{
+      "noise_reduction": "max",
+      "gain_loud_sounds": "-5",
+      "mpo": "-3"
+    }}
+  }}
+}}
+"""
     logger.info(f"Loaded {len(trainset)} few-shot examples from dspy_trainset.")
 except ImportError:
     FEW_SHOT_EXAMPLES = ""
@@ -199,18 +249,20 @@ Before generating the JSON, you must think step-by-step in a `<thinking>` block:
     }},
     "detected_problem": {{
       "id": "#XX",
-      "description": "Problem description"
+      "description": "Problem description (from Bennett's List)"
     }}
   }},
   "adjustment": {{
-    "action_summary": "Brief summary of what will be changed",
+    "action_summary": "Brief clinical summary",
     "parameters": {{
-      "gain_low_freq": "adjustment in dB (e.g., -3)",
-      "gain_high_freq": "adjustment in dB (e.g., +2)",
-      "noise_reduction": "level (e.g., max, medium, off)",
-      "directionality": "mode (e.g., omni, narrow, split)",
-      "wind_block": "on/off"
-    }}
+      "MPO_change_dB": -5,
+      "G65_low_freq_dB": -3,
+      "G65_high_freq_dB": -2,
+      "noise_reduction_level": 5,
+      "directionality_mode": "adaptive_narrow",
+      "compression_ratio": 2.0
+    }},
+    "clinical_notes": "Brief clinical guidance for the audiologist"
   }}
 }}
 """
