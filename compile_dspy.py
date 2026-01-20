@@ -45,7 +45,7 @@ PROJECT_ROOT = Path(__file__).parent
 OUTPUT_PATH = PROJECT_ROOT / "compiled_expert.json"
 
 # Gemini 模型設定
-MODEL_NAME = "gemini/gemini-2.5-pro"
+MODEL_NAME = "gemini/gemini-2.5-flash"
 
 
 # ============================================================================
