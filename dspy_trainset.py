@@ -528,5 +528,6 @@ trainset = [
             },
             "clinical_notes": "符合 AAA 緊急舒適指引。若持續不適，建議重測 UCL。"
         }
-    ).with_inputs("user_input")
+    ).with_inputs("user_input"),
+
 ]

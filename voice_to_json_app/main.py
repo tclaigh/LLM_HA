@@ -52,6 +52,33 @@ client = genai.Client(api_key=API_KEY) if API_KEY else None
 # Read from environment variable, default to False
 MOCK_MODE = os.getenv("MOCK_MODE", "false").lower() == "true"
 
+# DSPy Mode Configuration
+# Set USE_DSPY=true to use compiled DSPy Module instead of raw API
+USE_DSPY = os.getenv("USE_DSPY", "false").lower() == "true"
+
+# DSPy Module (lazy loaded)
+DSPY_EXPERT = None
+
+def get_dspy_expert():
+    """Lazy load the compiled DSPy expert module"""
+    global DSPY_EXPERT
+    if DSPY_EXPERT is None:
+        try:
+            import dspy
+            from dspy_modules import load_compiled_expert
+            
+            # Configure DSPy LM
+            lm = dspy.LM("gemini/gemini-2.5-flash", api_key=API_KEY)
+            dspy.configure(lm=lm)
+            
+            # Load compiled expert
+            DSPY_EXPERT = load_compiled_expert()
+            logger.info("DSPy Expert Module loaded successfully")
+        except Exception as e:
+            logger.error(f"Failed to load DSPy Expert: {e}")
+            raise
+    return DSPY_EXPERT
+
 MOCK_RESPONSE = {
     "analysis": {
         "transcript": "[模擬/DEMO] 這是系統測試用的模擬回應。若您看到此訊息，代表目前處於開發模式或 API 暫停服務中。",
@@ -111,7 +138,9 @@ def load_knowledge_base():
     kb_files = [
         "knowledge_base/clinical_guidelines/AAA_guidelines.md",
         "knowledge_base/parameter_standards/mpo_standards.md",
-        "knowledge_base/clinical_guidelines/NAL-NL2.md"
+        "knowledge_base/clinical_guidelines/NAL-NL2.md",
+        "knowledge_base/parameter_standards/compression.md",
+        "knowledge_base/parameter_standards/gain_curves.md"
     ]
     for file_rel_path in kb_files:
         full_path = PROJECT_ROOT / file_rel_path
@@ -247,14 +276,26 @@ PRIORITIZE these rules over general inference.
 **CLINICAL KNOWLEDGE BASE (STRICT ADHERENCE REQUIRED):**
 {KNOWLEDGE_BASE_CONTENT}
 
-**Instructions:**
-1. **Analyze Audio**: Listen to the user's voice input. Transcribe the text.
+**Instructions (PRIORITY ORDER):**
+0. **>>> EMOTION SAFETY CHECK (EXECUTE FIRST) <<<**:
+   - Before ANY technical analysis, scan the user input for extreme negative emotion keywords:
+     - 中文: "爛透了", "痛", "受不了", "太吵", "尖銳", "快"
+     - English: "Terrible", "Sucks", "Pain", "Unbearable", "Too loud", "Sharp", "Urgently"
+   - Scan for extreme emotion intensity: Fury, Anger, Panic, High Frustration.
+   - **IF ANY DETECTED**:
+     - **FORCE OUTPUT**: detected_problem.id = "#19", detected_scenario.id = "Global"
+     - **SKIP ALL OTHER ANALYSIS** (Steps 1-4 below)
+     - **DO NOT ATTEMPT** to diagnose technical issues like #5 (Hearing), #36 (Sound Quality), #11 (Unnatural).
+     - **Emergency Override Activated** - Comfort prioritized over precision.
+   
+1. **Analyze Audio** (Only proceed if Step 0 did NOT trigger): Listen to the user's voice input. Transcribe the text.
 2. **Identify Context**: Based on the input, identify the most likely 'Scenario ID' (e.g., SC-02) from the library. If no specific scenario is mentioned, use 'Global'.
 3. **Identify Problem**: Identify the specific 'Bennett Problem ID' (e.g., #37) that matches the user's complaint.
 4. **Determine Adjustments**:
    - First, check if the detected 'Problem ID' exists in the <ADJUSTMENT_RULES> above.
    - If it DOES exist, output the `adjustment` parameters exactly as defined in the rule.
    - If it does NOT exist, use the 'DSPy Scenario Library' and your audiological knowledge to propose the best parameters.
+
 
 **Chain of Thought Analysis (REQUIRED):**
 Before generating the JSON, you must think step-by-step in a `<thinking>` block:
@@ -374,7 +415,6 @@ async def process_text(input_data: TextInput):
         logger.info("MOCK MODE ACTIVE: Returning mock response for text.")
         import time
         time.sleep(1.0) # Simulate processing delay
-        # Create a variant for text mock if needed, or reuse
         return MOCK_RESPONSE
 
     if not API_KEY:
@@ -384,8 +424,23 @@ async def process_text(input_data: TextInput):
         user_text = input_data.text
         logger.info(f"Received text input: {user_text}")
 
-        # Generate content with text prompt
-        logger.info("Sending request to Gemini API...")
+        # === DSPy Mode ===
+        if USE_DSPY:
+            logger.info("Using DSPy Expert Module for processing...")
+            try:
+                expert = get_dspy_expert()
+                prediction = expert(user_input=user_text)
+                result_json = expert.to_api_response(prediction)
+                # Add transcript from input
+                result_json["analysis"]["transcript"] = user_text
+                logger.info("Successfully processed text with DSPy Expert.")
+                return result_json
+            except Exception as dspy_error:
+                logger.warning(f"DSPy processing failed, falling back to legacy API: {dspy_error}")
+                # Fall through to legacy processing
+
+        # === Legacy API Mode ===
+        logger.info("Sending request to Gemini API (legacy mode)...")
         response = client.models.generate_content(
             model="gemini-2.5-flash", 
             contents=[

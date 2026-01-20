@@ -1,0 +1,131 @@
+{
+  "analyzer.predict": {
+    "lm": null,
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "user_input": "這餐廳太吵了，我完全聽不清楚對面朋友在說什麼，背景的盤子聲也很刺耳。",
+        "reasoning": "User is in a noisy restaurant (SC-02) and reports difficulty hearing speech in noise (#37). Additionally, they find the background plate clinking '刺耳' (sharp/harsh), which relates to unwanted sounds (#28) and potentially a 'tinny/sharp' sound quality (#36). The primary issue is speech in noise, with a secondary complaint about harsh background sounds. Strategy: Maximize noise reduction and directionality for speech, while also reducing high-frequency gain and enabling impulse noise reduction to mitigate the harsh plate sounds.",
+        "scenario_id": "SC-02",
+        "problem_id": "#37",
+        "emotion": "Neutral",
+        "adjustment_json": "{\n  \"action_summary\": \"最大化降噪並聚焦前方方向性\",\n  \"parameters\": {\n    \"noise_reduction_level\": 5,\n    \"directionality_mode\": \"adaptive_narrow\",\n    \"G65_low_freq_dB\": -3,\n    \"impulse_noise_reduction\": \"on\",\n    \"spatial_noise_management\": \"on\"\n  },\n  \"clinical_notes\": \"適用於餐廳、派對等多說話者環境。若仍有困難，考慮遠端麥克風配件。\"\n}"
+      },
+      {
+        "augmented": true,
+        "user_input": "我在開車，後座的老婆跟我說話我都聽不到，引擎聲也很煩。",
+        "reasoning": "User is in a car (SC-03) and cannot hear their spouse speaking from the back seat (#51). Additionally, they are bothered by engine noise, which contributes to discomfort (#53). Strategy: Prioritize hearing speech from behind by adjusting directionality, and simultaneously reduce low-frequency engine noise.",
+        "scenario_id": "SC-03",
+        "problem_id": "#51",
+        "emotion": "Neutral",
+        "adjustment_json": "{\n  \"action_summary\": \"擴展麥克風拾音範圍至後方\",\n  \"parameters\": {\n    \"directionality_mode\": \"omnidirectional\",\n    \"G65_low_freq_dB\": -5,\n    \"noise_reduction_level\": 3,\n    \"speech_enhancement\": \"on\",\n    \"rear_focus\": \"enabled\"\n  },\n  \"clinical_notes\": \"車內環境特殊，需平衡引擎噪音與後座語音。可考慮專用 Car Program。\"\n}"
+      },
+      {
+        "augmented": true,
+        "user_input": "我在家裡看書，但時鐘的滴答聲和冰箱的嗡嗡聲大到讓我無法專心。",
+        "reasoning": "User is in a quiet home environment (SC-22) and bothered by specific unwanted background noises (clock ticking, fridge humming) that prevent concentration. This directly maps to Bennett Problem #28. The strategy is to increase noise reduction for both steady-state and impulse noises.",
+        "scenario_id": "SC-22",
+        "problem_id": "#28",
+        "emotion": "Neutral",
+        "adjustment_json": "{\n  \"action_summary\": \"抑制穩態噪音\",\n  \"parameters\": {\n    \"noise_reduction_level\": 5,\n    \"directionality_mode\": \"split_adaptive\",\n    \"G65_low_freq_dB\": -5,\n    \"transient_noise_reduction\": \"high\"\n  },\n  \"clinical_notes\": \"適用於交通、工地等持續性噪音。安靜環境機械聲應用 #4。\"\n}"
+      },
+      {
+        "augmented": true,
+        "user_input": "我孫女聲音比較尖，戴助聽器聽起來很刺耳，像金屬聲。",
+        "reasoning": "User reports granddaughter's voice (SC-04) sounds \"sharp,\" \"tinny,\" and \"metallic,\" which directly maps to Bennett Problem #36. This indicates excessive high-frequency gain. Strategy: Reduce gain in high-frequency channels to improve comfort and sound quality.",
+        "scenario_id": "SC-04",
+        "problem_id": "#36",
+        "emotion": "Neutral",
+        "adjustment_json": "{\n  \"action_summary\": \"降低高頻增益\",\n  \"parameters\": {\n    \"G65_2kHz_dB\": -3,\n    \"G65_4kHz_dB\": -4,\n    \"G65_6kHz_dB\": -5,\n    \"frequency_lowering_corner\": \"adjust_down\",\n    \"treble_reduction\": \"on\"\n  },\n  \"clinical_notes\": \"新用戶適應期常見。2-4 週後可逐步恢復目標增益。\"\n}"
+      },
+      {
+        "augmented": true,
+        "user_input": "我一開吸塵器，那個聲音大到我受不了，必須把助聽器拿下來。",
+        "reasoning": "User explicitly states that the vacuum cleaner sound is 'unbearable' ('受不了') and forces them to remove the hearing aids. This directly triggers the 'Emergency Comfort Protocols' and maps to Bennett Problem #19 (Too Loud/Painful). The adjustment prioritizes immediate comfort by reducing maximum output and overall gain for loud sounds.",
+        "scenario_id": "Global",
+        "problem_id": "#19",
+        "emotion": "Neutral",
+        "adjustment_json": "{\n  \"action_summary\": \"緊急舒適模式：降低 MPO 與高音量增益\",\n  \"parameters\": {\n    \"MPO_change_dB\": -5,\n    \"G80_all_channels_dB\": -3,\n    \"compression_ratio_increase\": 0.3,\n    \"noise_reduction_level\": 5,\n    \"attack_time_ms\": 5\n  },\n  \"clinical_notes\": \"符合 AAA 緊急舒適指引。若持續不適，建議重測 UCL (Uncomfortable Loudness Level)。\"\n}"
+      },
+      {
+        "augmented": true,
+        "user_input": "在家跟太太聊天時，總覺得左耳聽得比右耳清楚，兩邊聲音不太平衡。",
+        "reasoning": "User reports an imbalance in clarity between ears (#26) during a quiet conversation (SC-01). Specifically, the left ear is clearer than the right. The strategy is to increase gain in the right ear to match the left, focusing on speech frequencies.",
+        "scenario_id": "SC-01",
+        "problem_id": "#26",
+        "emotion": "Neutral",
+        "adjustment_json": "{\n  \"action_summary\": \"調整雙耳平衡\",\n  \"parameters\": {\n    \"balance_adjustment_dB\": {\n      \"right\": 0,\n      \"left\": 0,\n      \"note\": \"需根據 MCL 平衡測試結果調整\"\n    },\n    \"binaural_sync\": \"on\"\n  },\n  \"clinical_notes\": \"雙耳平衡應透過臨床雙耳響度平衡測試 (Binaural Loudness Balancing) 確定。\"\n}"
+      },
+      {
+        "user_input": "我覺得聲音太尖了，很刺耳，但在吵雜的地方我又聽不清楚朋友說話。",
+        "scenario_id": "SC-02",
+        "problem_id": "#36",
+        "emotion": "Neutral",
+        "reasoning": "User reports 'sharp/tinny' sound (#36) but also struggles to hear speech in noise (#37). CONFLICT DETECTED: Reducing highs for comfort might hurt speech clarity. Strategy: Trade-off. Cut extreme highs (>6kHz) for comfort, but BOOST mid-highs (2-4kHz) for intelligibility. Use 'Sound Recover' (Frequency Compression) to move high frequency cues to a lower audible range.",
+        "adjustment_json": "{\"action_summary\": \"降低高頻增益以減少尖銳感\", \"parameters\": {\"G65_2kHz_dB\": -3, \"G65_4kHz_dB\": -4, \"G65_6kHz_dB\": -5, \"frequency_lowering_corner\": \"adjust_down\", \"treble_reduction\": \"on\"}, \"clinical_notes\": \"新用戶適應期常見。2-4 週後可逐步恢復目標增益。\"}"
+      },
+      {
+        "user_input": "走在馬路上，旁邊公車突然按喇叭，那個聲音大到我心臟都要跳出來了。",
+        "scenario_id": "SC-21",
+        "problem_id": "#2",
+        "emotion": "Neutral",
+        "reasoning": "User is on a busy street (SC-21). Sudden loud noise (#2) causes startle. Strategy: Aggressive 'Sudden Impulse Noise Reduction' and check MPO (Maximum Power Output).",
+        "adjustment_json": "{\"action_summary\": \"抑制突發脈衝噪音\", \"parameters\": {\"impulse_noise_reduction\": \"max\", \"MPO_change_dB\": -5, \"attack_time_ms\": 1, \"transient_noise_reduction\": \"max\"}, \"clinical_notes\": \"常見於磗盤碰撞、關門聲。需確認 MPO 設定是否過高。\"}"
+      },
+      {
+        "user_input": "左邊的聲音感覺比右邊大很多，聽起來不平衡",
+        "scenario_id": "Global",
+        "problem_id": "#26",
+        "emotion": "Neutral",
+        "reasoning": "User perceives imbalance between ears (#26). Left ear louder than right. This requires binaural balance adjustment. Need clinical MCL balancing test to determine exact adjustment.",
+        "adjustment_json": "{\"action_summary\": \"調整雙耳平衡\", \"parameters\": {\"balance_adjustment_dB\": {\"right\": 0, \"left\": 0, \"note\": \"需根據 MCL 平衡測試結果調整\"}, \"binaural_sync\": \"on\"}, \"clinical_notes\": \"雙耳平衡應透過臨床雙耳響度平衡測試 (Binaural Loudness Balancing) 確定。\"}"
+      },
+      {
+        "user_input": "(憤怒) 我真的受夠了！這助聽器一點用都沒有，我在開會的時候完全聽不到老闆在說什麼！",
+        "scenario_id": "SC-06",
+        "problem_id": "#37",
+        "emotion": "Neutral",
+        "reasoning": "User expresses strong ANGER/FRUSTRATION. Context is a meeting (SC-06). Problem is lack of speech clarity. Strategy: Due to high emotion, apply AGGRESSIVE adjustments. Maximize Speech Enhancement and Directionality. Do not be conservative.",
+        "adjustment_json": "{\"action_summary\": \"最大化降噪並聚焦前方方向性\", \"parameters\": {\"noise_reduction_level\": 5, \"directionality_mode\": \"adaptive_narrow\", \"G65_low_freq_dB\": -3, \"impulse_noise_reduction\": \"on\", \"spatial_noise_management\": \"on\"}, \"clinical_notes\": \"適用於餐廳、派對等多說話者環境。若仍有困難，考慮遠端麥克風配件。\"}"
+      }
+    ],
+    "signature": {
+      "instructions": "分析助聽器使用者的輸入並提供調整建議。\n\n根據使用者描述的聽力問題，識別場景 (CoSS Scenario) 和問題類型 (Bennett Problem)，\n並提供具體的助聽器參數調整建議。",
+      "fields": [
+        {
+          "prefix": "User Input:",
+          "description": "使用者描述的聽力問題或抱怨，可能是中文或英文"
+        },
+        {
+          "prefix": "Reasoning:",
+          "description": "Chain-of-Thought 推論過程，解釋為何選擇該場景和問題"
+        },
+        {
+          "prefix": "Scenario Id:",
+          "description": "識別的 CoSS 場景 ID，例如 'SC-02' 表示吵雜公共環境。若無法識別則使用 'Global'"
+        },
+        {
+          "prefix": "Problem Id:",
+          "description": "識別的 Bennett 問題 ID，例如 '#37' 表示噪音環境困難。須以 # 符號開頭"
+        },
+        {
+          "prefix": "Emotion:",
+          "description": "偵測到的使用者情緒，例如 'Frustrated', 'Neutral', 'Pain', 'Angry'"
+        },
+        {
+          "prefix": "Adjustment Json:",
+          "description": "JSON 格式的參數調整建議，包含 action_summary, parameters, clinical_notes"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.14",
+      "dspy": "2.6.5",
+      "cloudpickle": "3.1"
+    }
+  }
+}
