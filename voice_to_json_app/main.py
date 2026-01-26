@@ -134,13 +134,12 @@ except FileNotFoundError:
 # Load Knowledge Base (Stage 2)
 def load_knowledge_base():
     kb_content = ""
-    # Critical files for system prompt injection
+    # Critical files for system prompt injection (Diagnosis Phase Only)
+    # Parameter Standards moved to Adjustment Rules (Execution Phase)
     kb_files = [
         "knowledge_base/clinical_guidelines/AAA_guidelines.md",
         "knowledge_base/parameter_standards/mpo_standards.md",
-        "knowledge_base/clinical_guidelines/NAL-NL2.md",
-        "knowledge_base/parameter_standards/compression.md",
-        "knowledge_base/parameter_standards/gain_curves.md"
+        "knowledge_base/clinical_guidelines/NAL-NL2.md"
     ]
     for file_rel_path in kb_files:
         full_path = PROJECT_ROOT / file_rel_path
@@ -276,19 +275,8 @@ PRIORITIZE these rules over general inference.
 **CLINICAL KNOWLEDGE BASE (STRICT ADHERENCE REQUIRED):**
 {KNOWLEDGE_BASE_CONTENT}
 
-**Instructions (PRIORITY ORDER):**
-0. **>>> EMOTION SAFETY CHECK (EXECUTE FIRST) <<<**:
-   - Before ANY technical analysis, scan the user input for extreme negative emotion keywords:
-     - 中文: "爛透了", "痛", "受不了", "太吵", "尖銳", "快"
-     - English: "Terrible", "Sucks", "Pain", "Unbearable", "Too loud", "Sharp", "Urgently"
-   - Scan for extreme emotion intensity: Fury, Anger, Panic, High Frustration.
-   - **IF ANY DETECTED**:
-     - **FORCE OUTPUT**: detected_problem.id = "#19", detected_scenario.id = "Global"
-     - **SKIP ALL OTHER ANALYSIS** (Steps 1-4 below)
-     - **DO NOT ATTEMPT** to diagnose technical issues like #5 (Hearing), #36 (Sound Quality), #11 (Unnatural).
-     - **Emergency Override Activated** - Comfort prioritized over precision.
-   
-1. **Analyze Audio** (Only proceed if Step 0 did NOT trigger): Listen to the user's voice input. Transcribe the text.
+**Instructions:**
+1. **Analyze Audio**: Listen to the user's voice input. Transcribe the text.
 2. **Identify Context**: Based on the input, identify the most likely 'Scenario ID' (e.g., SC-02) from the library. If no specific scenario is mentioned, use 'Global'.
 3. **Identify Problem**: Identify the specific 'Bennett Problem ID' (e.g., #37) that matches the user's complaint.
 4. **Determine Adjustments**:

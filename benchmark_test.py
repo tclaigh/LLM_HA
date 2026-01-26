@@ -71,15 +71,29 @@ You have access to the following 'DSPy Scenario Library' which defines Common So
 2. **Identify Context**: Identify the most likely 'Scenario ID' (e.g., SC-02).
 3. **Identify Problem**: Identify the specific 'Bennett Problem ID' (e.g., #37).
     - **CRITICAL DISTINCTION**:
-        - Use **#28 (Unwanted sounds)** for NON-SPEECH constant mechanical/environmental noise (e.g., fan, engine, road noise, wind, clicking).
+        - Use **#2 (Loud sounds make them jump)** ONLY for SINGLE, SUDDEN loud events (horn, door slam, clap) that cause a STARTLE response. Keyword: "嚇一跳", "jump", "startle".
+        - Use **#19 (Everything sounds too loud)** for PERSISTENT overall loudness discomfort, OR wide dynamic range issues ("忽大忽小", soft sounds inaudible but loud sounds uncomfortable). Keyword: "too loud", "uncomfortable", "discomfort".
+        - KEY DIFFERENCE: #2 = "Sudden event, startle", #19 = "Overall too loud, persistent discomfort, dynamic range"
+        - Use **#4 (Soft sounds too loud)** for QUIET ENVIRONMENTS where SOFT, CONTINUOUS mechanical sounds (clock ticking, fridge hum) are ANNOYING due to OVER-AMPLIFICATION. The issue is the GAIN for soft sounds is too high.
+        - Use **#28 (Unwanted sounds)** for NON-SPEECH constant mechanical/environmental noise in MODERATE-TO-LOUD environments (e.g., fan, engine, road noise, wind, clicking) that MASKS speech or is INTRUSIVE.
+        - KEY DIFFERENCE: #4 = "Too loud (soft sounds in quiet)", #28 = "Unwanted (covering speech or loud intrusive)"
         - Use **#37 (NOISY_ENV)** ONLY when the difficulty is specifically about *hearing speech* in a crowd/babble/social setting.
+    - **Reverberation Handling**:
+        - If the user mentions "echo" (回音) or "blur" (糊成一團) in LARGE SPACES (church, hall), classify as **#37** (Speech in Noise/Environmental degradation), NOT #5 (Specific person).
+        - #5 is for individual voice characteristics (soft voice, accent), NOT environmental issues.
+    - **Special Scenario**:
+        - Use **"Global"** as scenario_id ONLY if the input is EXTREMELY SHORT AND highly negative emotion ("爛透了", "Terrible", "Awful", "Sucks"):
+            - For Chinese: ≤ 10 characters
+            - For English/other languages: ≤ 5 words
+        - In such cases, ALWAYS map to #19 (Too Loud) to activate Emergency Comfort Mode, regardless of the literal complaint.
 4. **Determine Adjustments**: Propose specific hearing aid parameter adjustments.
 
 **Chain of Thought Analysis (REQUIRED):**
 Before generating the JSON, you must output your reasoning process in a `<thinking>` block.
-1. **Speaker Count Analysis**: Explicitly determine if the user is trying to listento ONE specific person or MULTIPLE people/general group.
+1. **Speaker Count Analysis**: Explicitly determine if the user is trying to listen to ONE specific person or MULTIPLE people/general group.
    - If ONE person in noise -> prioritize SC-02 (Narrow Directionality).
    - If GROUP in noise -> prioritize SC-07 (Split/Omni Directionality).
+   - If CONFLICT scenario (e.g., "sound is sharp BUT can't hear in noise") -> Still identify PRIMARY scenario based on context clues (e.g., "對面朋友" = SC-02, "開會" = SC-06).
 2. **Conflict Analysis**: Check if the user has competing needs (e.g. "Too sharp" but "Can't hear speech").
    - If CONFLICT detected: Propose a trade-off (e.g., lower gain at specific sharp frequencies but keep mid-frequencies for speech).
 

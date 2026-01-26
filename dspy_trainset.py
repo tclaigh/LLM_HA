@@ -1,10 +1,10 @@
-import dspy
+﻿import dspy
 
 # DSPy Few-Shot Examples for Hearing Aid Voice Tuning
 # Based on CoSS (Common Sound Scenarios) and Bennett's Problem List
 
 trainset = [
-    # SC-02: 吵雜公共環境中的單人對話 + #37: Noise difficulty
+    # Example 1: SC-02 + #37 (Restaurant noise)
     dspy.Example(
         user_input="這餐廳太吵了，我完全聽不清楚對面朋友在說什麼，背景的盤子聲也很刺耳。",
         scenario_id="SC-02",
@@ -22,7 +22,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-03: 交通工具中的單人對話 + #51: Speech from behind
+    # Example 2: SC-03 + #51 (Car/Transport)
     dspy.Example(
         user_input="我在開車，後座的老婆跟我說話我都聽不到，引擎聲也很煩。",
         scenario_id="SC-03",
@@ -41,7 +41,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-11: 繁忙街道使用手機 + #76: Wind noise
+    # Example 3: SC-11 + #76 (Outdoor phone call)
     dspy.Example(
         user_input="我在外面走路講電話，風聲大到我頭很痛，根本聽不到對方聲音。",
         scenario_id="SC-11",
@@ -59,7 +59,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-15: 吵雜人群中的現場音樂會 + #11: Music distortion
+    # Example 4: SC-15 + #11 (Live concert)
     dspy.Example(
         user_input="我在聽演唱會，聲音聽起來破破的，而且大聲到我不舒服。",
         scenario_id="SC-15",
@@ -79,7 +79,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-22: 安靜房間放鬆 + #4: Soft sounds too loud
+    # Example 5: SC-22 + #4 (Quiet room - soft sounds)
     dspy.Example(
         user_input="我在家裡看書，但時鐘的滴答聲和冰箱的嗡嗡聲大到讓我無法專心。",
         scenario_id="SC-22",
@@ -97,7 +97,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-04: 與兒童對話 + #36: Tinny/Sharp sound
+    # Example 6: SC-04 + #36 (Child voice sharp)
     dspy.Example(
         user_input="我孫女聲音比較尖，戴助聽器聽起來很刺耳，像金屬聲。",
         scenario_id="SC-04",
@@ -116,7 +116,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-10: 安靜房間使用電話 + #10: Phone difficulty
+    # Example 7: SC-10 + #10 (Phone in quiet)
     dspy.Example(
         user_input="我在家接電話，雖然很安靜，但我還是聽不太清楚對方的聲音。",
         scenario_id="SC-10",
@@ -137,7 +137,7 @@ trainset = [
 
 
 
-    # SC-20: 吸塵器聲音 + #19: Too loud
+    # Example 8: SC-20 + #19 (Vacuum cleaner)
     dspy.Example(
         user_input="我一開吸塵器，那個聲音大到我受不了，必須把助聽器拿下來。",
         scenario_id="SC-20",
@@ -156,7 +156,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-01: 安靜環境中的單人對話 + #26: Ear imbalance
+    # Example 9: SC-01 + #26 (Ear imbalance)
     dspy.Example(
         user_input="在家跟太太聊天時，總覺得左耳聽得比右耳清楚，兩邊聲音不太平衡。",
         scenario_id="SC-01",
@@ -175,7 +175,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-06: 安靜環境中的多人對話 + #78: Distance speech
+    # Example 10: SC-06 + #78 (Distance speech)
     dspy.Example(
         user_input="全家一起吃飯的時候，坐在對面的人講話我聽得見，但廚房裡女兒喊我就聽不到。",
         scenario_id="SC-06",
@@ -192,7 +192,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-16: 安靜房間看電視 + #8: TV clarity
+    # Example 11: SC-16 + #8 (TV clarity)
     dspy.Example(
         user_input="我看電視的時候，背景音樂很大聲，演員講話卻聽不清楚，比戴耳機差多了。",
         scenario_id="SC-16",
@@ -212,7 +212,7 @@ trainset = [
     ).with_inputs("user_input"),
 
 
-    # SC-05: 回音環境中的對話 + #37: Complex environment
+    # Example 12: SC-05 + #37 (Church/Echo)
     dspy.Example(
         user_input="我在教堂做禮拜，但因為空間很大回音很重，牧師說什麼我都聽不清楚，聲音糊成一團。",
         scenario_id="SC-05",
@@ -231,7 +231,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-07: 吵雜公共環境中的多人對話 + #37: Noisy environment
+    # Example 13: SC-07 + #37 (Cocktail party)
     dspy.Example(
         user_input="參加雞尾酒會，周圍大家都在講話，還有人在笑，我完全無法專注聽我朋友說話。",
         scenario_id="SC-07",
@@ -250,7 +250,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-08: 交通工具中的多人對話 + #28: Unwanted sounds
+    # Example 14: SC-08 + #28 (Train noise)
     dspy.Example(
         user_input="火車上跟幾個朋友聊天，但火車行進的聲音太吵了，我們講話都很吃力。",
         scenario_id="SC-08",
@@ -268,7 +268,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-09: 與多名兒童對話 + #19: Too loud
+    # Example 15: SC-09 + #19 (Children screaming)
     dspy.Example(
         user_input="去幼兒園接孫子，一堆小朋友尖叫大笑，聲音尖銳到我耳朵很痛。",
         scenario_id="SC-09",
@@ -287,7 +287,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-12: 安靜房間多人電話/設備 + #5: Difficulty hearing certain people
+    # Example 16: SC-12 + #5 (Video conference)
     dspy.Example(
         user_input="開視訊會議的時候，有些同事的聲音很清楚，但有些離麥克風遠的就聽不太到。",
         scenario_id="SC-12",
@@ -305,7 +305,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-13: 聆聽演講 + #75: Distance
+    # Example 17: SC-13 + #75 (Lecture)
     dspy.Example(
         user_input="去聽演講，講者站得有點遠，雖然有麥克風，但我聽起來還是很吃力，很不清楚。",
         scenario_id="SC-13",
@@ -324,7 +324,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-14: 聆聽現場戲劇 + #4: Soft sounds too loud / #19: Loud sounds too loud
+    # Example 18: SC-14 + #19 (Theater dynamics)
     dspy.Example(
         user_input="看舞台劇的時候，演員小聲說話聽不到，突然大叫又嚇我一跳，聲音忽大忽小。",
         scenario_id="SC-14",
@@ -343,7 +343,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-17: 安靜房間聽廣播 + #36: Tinny
+    # Example 19: SC-17 + #36 (Radio tinny)
     dspy.Example(
         user_input="早上聽廣播新聞，總覺得播報員的聲音很扁，像在鐵罐裡說話，聽久了不舒服。",
         scenario_id="SC-17",
@@ -362,7 +362,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-18: 在家聽音樂 + #11: Distortion
+    # Example 20: SC-18 + #11 (Music distortion)
     dspy.Example(
         user_input="我在家放這張黑膠唱片，小提琴的高音部分聽起來分叉了，沒有現場聽那麼好聽。",
         scenario_id="SC-18",
@@ -382,7 +382,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-19: 行駛中的車內音響 + #28: Road noise
+    # Example 21: SC-19 + #28 (Car music)
     dspy.Example(
         user_input="開車想聽點音樂放鬆，但輪胎滾動的聲音蓋過了音樂的細節。",
         scenario_id="SC-19",
@@ -400,7 +400,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-21: 繁忙街道交通聲 + #2: Sudden loud noises
+    # Example 22: SC-21 + #2 (Bus horn)
     dspy.Example(
         user_input="走在馬路上，旁邊公車突然按喇叭，那個聲音大到我心臟都要跳出來了。",
         scenario_id="SC-21",
@@ -418,7 +418,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-23: 移動火車上無所事事 + #53: Headache
+    # Example 23: SC-23 + #53 (Train fatigue)
     dspy.Example(
         user_input="搭火車長途旅行，雖然沒在幹嘛，但那種持續的轟隆聲讓我頭很痛。",
         scenario_id="SC-23",
@@ -436,7 +436,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # SC-24: 大自然聲音 + #76: Wind noise
+    # Example 24: SC-24 + #76 (Beach wind)
     dspy.Example(
         user_input="去海邊散步聽海浪聲，但風吹過助聽器的聲音呼呼叫，蓋過了海浪聲。",
         scenario_id="SC-24",
@@ -454,10 +454,43 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # Conflict Case: Sharpness (#36) vs Intelligibility (#37)
+    # Example 25: SC-05 + #37 (Echo fix - TARGETED)
+    dspy.Example(
+        user_input="在教堂聽牧師講道，回音很重，聲音都糊在一起。",
+        scenario_id="SC-05",
+        problem_id="#37",
+        reasoning="User is in a reverberant space (SC-05). Complaint is 'blur/echo', which is an Environmental issue (#37 Quality in Noise), NOT a specific voice issue (#5). Strategy: Cut Low Frequencies to reduce reverb masking.",
+        adjustment={
+            "action_summary": "降低低頻增益以減少混響遮蔽",
+            "parameters": {
+                "G65_low_freq_dB": -4,
+                "noise_reduction_level": 3,
+                "directionality_mode": "fixed_directional"
+            },
+            "clinical_notes": "回音環境（Reverberation）應視為 #37 噪音問題處理。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 26: SC-22 + #4 (Quiet fix - TARGETED)
+    dspy.Example(
+        user_input="房間很安靜，但冰箱的嗡嗡聲還是很明顯，一直在那邊響。",
+        scenario_id="SC-22",
+        problem_id="#4",
+        reasoning="User is in a quiet room (SC-22). Complaint is about soft, constant mechanical sounds (fridge). This is 'Soft Sounds Too Loud' (#4), NOT 'Noise' (#28). Strategy: Increase Expansion (Low-level squelch).",
+        adjustment={
+            "action_summary": "增強擴展 (Expansion) 以抑制微弱環境音",
+            "parameters": {
+                "expansion_threshold_dB": 50,
+                "G50_low_freq_dB": -5
+            },
+            "clinical_notes": "安靜環境下的微弱持續音應歸類為 #4。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 27: Conflict Case - #36 vs #37
     dspy.Example(
         user_input="我覺得聲音太尖了，很刺耳，但在吵雜的地方我又聽不清楚朋友說話。",
-        scenario_id="SC-02",
+        scenario_id="SC-07",  # Modified: "吵雜的地方" implies noisy public environment
         problem_id="#36", # Primary complaint implies #36, but context includes #37
         reasoning="User reports 'sharp/tinny' sound (#36) but also struggles to hear speech in noise (#37). CONFLICT DETECTED: Reducing highs for comfort might hurt speech clarity. Strategy: Trade-off. Cut extreme highs (>6kHz) for comfort, but BOOST mid-highs (2-4kHz) for intelligibility. Use 'Sound Recover' (Frequency Compression) to move high frequency cues to a lower audible range.",
         adjustment={
@@ -473,11 +506,11 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # Emotion Case: High Frustration (Anger)
+    # Example 28: Emotion Case - High Frustration
     dspy.Example(
         user_input="(憤怒) 我真的受夠了！這助聽器一點用都沒有，我在開會的時候完全聽不到老闆在說什麼！",
         scenario_id="SC-06", # Meeting
-        problem_id="#37",
+        problem_id="#5",  # Modified: "聽不到老闆" is about specific person, not general noise
         reasoning="User expresses strong ANGER/FRUSTRATION. Context is a meeting (SC-06). Problem is lack of speech clarity. Strategy: Due to high emotion, apply AGGRESSIVE adjustments. Maximize Speech Enhancement and Directionality. Do not be conservative.",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
@@ -492,7 +525,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
     
-    # Emergency Comfort Case: Poor Quality + Anger
+    # Example 29: Emergency Case - "爛透了" (Chinese)
     dspy.Example(
         user_input="爛透了，音質好差",
         scenario_id="Global",
@@ -511,7 +544,7 @@ trainset = [
         }
     ).with_inputs("user_input"),
     
-    # Emergency Comfort Case (English)
+    # Example 30: Emergency Case - "Terrible" (English)
     dspy.Example(
         user_input="Terrible, sound quality is bad",
         scenario_id="Global",
