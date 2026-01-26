@@ -71,9 +71,6 @@ You have access to the following 'DSPy Scenario Library' which defines Common So
 2. **Identify Context**: Identify the most likely 'Scenario ID' (e.g., SC-02).
 3. **Identify Problem**: Identify the specific 'Bennett Problem ID' (e.g., #37).
     - **CRITICAL DISTINCTION**:
-        - Use **#2 (Loud sounds make them jump)** ONLY for SINGLE, SUDDEN loud events (horn, door slam, clap) that cause a STARTLE response. Keyword: "嚇一跳", "jump", "startle".
-        - Use **#19 (Everything sounds too loud)** for PERSISTENT overall loudness discomfort, OR wide dynamic range issues ("忽大忽小", soft sounds inaudible but loud sounds uncomfortable). Keyword: "too loud", "uncomfortable", "discomfort".
-        - KEY DIFFERENCE: #2 = "Sudden event, startle", #19 = "Overall too loud, persistent discomfort, dynamic range"
         - Use **#4 (Soft sounds too loud)** for QUIET ENVIRONMENTS where SOFT, CONTINUOUS mechanical sounds (clock ticking, fridge hum) are ANNOYING due to OVER-AMPLIFICATION. The issue is the GAIN for soft sounds is too high.
         - Use **#28 (Unwanted sounds)** for NON-SPEECH constant mechanical/environmental noise in MODERATE-TO-LOUD environments (e.g., fan, engine, road noise, wind, clicking) that MASKS speech or is INTRUSIVE.
         - KEY DIFFERENCE: #4 = "Too loud (soft sounds in quiet)", #28 = "Unwanted (covering speech or loud intrusive)"
