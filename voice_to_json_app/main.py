@@ -60,20 +60,33 @@ USE_DSPY = os.getenv("USE_DSPY", "false").lower() == "true"
 DSPY_EXPERT = None
 
 def get_dspy_expert():
-    """Lazy load the compiled DSPy expert module"""
+    """Lazy load the unified DSPy HearingAidExpert module
+    
+    此函數使用統一的 dspy_modules.HearingAidExpert，
+    該模組包含所有必要的規則指引和 Field 描述。
+    """
     global DSPY_EXPERT
     if DSPY_EXPERT is None:
         try:
-            import dspy
-            from dspy_modules import load_compiled_expert
+            # 移除可能存在的 mock dspy 模組（用於載入 trainset）
+            if "dspy" in sys.modules:
+                del sys.modules["dspy"]
             
-            # Configure DSPy LM
-            lm = dspy.LM("gemini/gemini-2.5-flash", api_key=API_KEY)
+            import dspy
+            
+            # 確保 dspy_modules 可被導入 (位於 voice_to_json_app 目錄)
+            if str(BASE_DIR) not in sys.path:
+                sys.path.insert(0, str(BASE_DIR))
+            
+            from dspy_modules import HearingAidExpert, ADJUSTMENT_RULES
+            
+            # Configure DSPy LM (增加 max_tokens 確保輸出完整)
+            lm = dspy.LM("gemini/gemini-2.5-flash", api_key=API_KEY, max_tokens=4096)
             dspy.configure(lm=lm)
             
-            # Load compiled expert
-            DSPY_EXPERT = load_compiled_expert()
-            logger.info("DSPy Expert Module loaded successfully")
+            # 使用統一的 HearingAidExpert 模組
+            DSPY_EXPERT = HearingAidExpert()
+            logger.info("DSPy HearingAidExpert Module loaded successfully")
         except Exception as e:
             logger.error(f"Failed to load DSPy Expert: {e}")
             raise

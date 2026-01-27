@@ -1,12 +1,30 @@
+# -*- coding: utf-8 -*-
+"""
+Benchmark Test for Hearing Aid Expert System
+
+此腳本用於測試助聽器調整系統的準確率。
+支持兩種模式：
+1. Legacy Mode: 直接使用 Gemini API + System Prompt
+2. DSPy Mode: 使用統一的 HearingAidExpert 模組 (推薦)
+"""
 import os
 import json
 import re
 import logging
 import time
-from google import genai
+import argparse
+import hashlib
 from dotenv import load_dotenv
 import sys
 from types import ModuleType
+from pathlib import Path
+
+# Configure Logging
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger("Benchmark")
+
+# Project Root
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 # Mock dspy to avoid installing the package just for reading data
 mock_dspy = ModuleType("dspy")
@@ -21,13 +39,9 @@ sys.modules["dspy"] = mock_dspy
 
 from dspy_trainset import trainset
 
-# Configure Logging
-logging.basicConfig(level=logging.INFO, format="%(message)s")
-logger = logging.getLogger("Benchmark")
-
 # Load Environment Variables from subfolder
-dotenv_path = os.path.join("voice_to_json_app", ".env")
-if os.path.exists(dotenv_path):
+dotenv_path = PROJECT_ROOT / "voice_to_json_app" / ".env"
+if dotenv_path.exists():
     load_dotenv(dotenv_path, override=True)
     logger.info(f"Loaded .env from {dotenv_path}")
 else:
@@ -35,29 +49,32 @@ else:
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 if not API_KEY:
-    logger.error("GEMINI_API_KEY not set. Exiting.")
+    API_KEY = os.getenv("GOOGLE_API_KEY")
+if not API_KEY:
+    logger.error("GEMINI_API_KEY or GOOGLE_API_KEY not set. Exiting.")
     exit(1)
 
 # Ensure GOOGLE_API_KEY is also set for SDK consistency
 os.environ["GOOGLE_API_KEY"] = API_KEY
 
+# ============================================================================
+# Legacy Mode: Direct Gemini API (for backwards compatibility)
+# ============================================================================
+from google import genai
 
-
-# Use gemini-2.5-flash (stable production model)
-MODEL_NAME = "gemini-2.5-flash" 
-# Client Initialization
+MODEL_NAME = "gemini-2.5-flash"
 client = genai.Client(api_key=API_KEY)
 
 # Load Scenario Library
+SCENARIO_LIBRARY_PATH = PROJECT_ROOT / "dspy_scenario_library.md"
 try:
-    with open("dspy_scenario_library.md", "r", encoding="utf-8") as f:
-        SCENARIO_LIBRARY_CONTENT = f.read()
+    SCENARIO_LIBRARY_CONTENT = SCENARIO_LIBRARY_PATH.read_text(encoding="utf-8")
 except FileNotFoundError:
     logger.error("dspy_scenario_library.md not found.")
     exit(1)
 
-# Construct System Prompt (Adapted for Text Input)
-SYSTEM_PROMPT = f"""
+# Legacy System Prompt (kept for reference, but no longer used in DSPy mode)
+LEGACY_SYSTEM_PROMPT = f"""
 You are an expert Audiologist AI Assistant. Your task is to analyze user text input regarding their hearing aid experience and convert it into a structured JSON format for parameter adjustment.
 
 You have access to the following 'DSPy Scenario Library' which defines Common Sound Scenarios (CoSS) and Bennett's Problem List:
@@ -110,34 +127,78 @@ Before generating the JSON, you must output your reasoning process in a `<thinki
       "key": "value"
     }}
   }}
-}} """
+}}"""
 
-import argparse
-import hashlib
+# ============================================================================
+# DSPy Mode: Use Unified HearingAidExpert Module
+# ============================================================================
 
-CACHE_FILE = "benchmark_cache.json"
+def init_dspy_expert():
+    """初始化 DSPy Expert Module (需要真正的 dspy 套件)"""
+    try:
+        # 重新載入真正的 dspy
+        if "dspy" in sys.modules:
+            del sys.modules["dspy"]
+        import dspy
+        
+        # 設定 LM (增加 max_tokens 確保輸出完整)
+        lm = dspy.LM("gemini/gemini-2.5-flash", api_key=API_KEY, max_tokens=4096)
+        dspy.configure(lm=lm)
+        
+        # 載入統一模組
+        sys.path.insert(0, str(PROJECT_ROOT / "voice_to_json_app"))
+        from dspy_modules import HearingAidExpert
+        
+        expert = HearingAidExpert()
+        logger.info("[DSPy] HearingAidExpert Module initialized successfully")
+        return expert
+    except ImportError as e:
+        logger.warning(f"[DSPy] Could not initialize DSPy Expert: {e}")
+        logger.warning("[DSPy] Falling back to Legacy API mode")
+        return None
+
+# ============================================================================
+# Cache Management
+# ============================================================================
+
+CACHE_FILE = PROJECT_ROOT / "benchmark_cache.json"
 
 def load_cache():
-    if os.path.exists(CACHE_FILE):
+    if CACHE_FILE.exists():
         try:
-            with open(CACHE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
+            return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
         except:
             return {}
     return {}
 
 def save_cache(cache):
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False, indent=2)
+    CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+
+# ============================================================================
+# Benchmark Runner
+# ============================================================================
 
 def run_benchmark():
-    # Parse CLI Arguments
     parser = argparse.ArgumentParser(description="Run Hearing Aid Benchmark")
     parser.add_argument("--filter", type=str, help="Filter by Scenario ID (e.g., SC-02) or Problem ID")
     parser.add_argument("--no-cache", action="store_true", help="Disable cache and force API calls")
-    parser.add_argument("--delay", type=float, default=7.0, help="Delay in seconds between API calls (default: 7.0s for 10 RPM)")
+    parser.add_argument("--delay", type=float, default=7.0, help="Delay in seconds between API calls (default: 7.0s)")
     parser.add_argument("--start-index", type=int, default=0, help="Start from specific example index (1-based)")
+    parser.add_argument("--mode", type=str, choices=["dspy", "legacy"], default="dspy",
+                        help="Benchmark mode: 'dspy' (use unified module) or 'legacy' (direct API)")
     args = parser.parse_args()
+
+    # Initialize based on mode
+    dspy_expert = None
+    if args.mode == "dspy":
+        logger.info("🔧 Initializing DSPy Mode...")
+        dspy_expert = init_dspy_expert()
+        if dspy_expert is None:
+            logger.info("⚠️ DSPy initialization failed, switching to Legacy mode")
+            args.mode = "legacy"
+    
+    if args.mode == "legacy":
+        logger.info("🔧 Using Legacy API Mode")
 
     cache = load_cache() if not args.no_cache else {}
     
@@ -154,8 +215,8 @@ def run_benchmark():
             active_trainset = active_trainset[start_idx:]
             logger.info(f"Resuming from Test Case {args.start_index}...")
         else:
-             logger.warning("Start index out of range.")
-             return
+            logger.warning("Start index out of range.")
+            return
 
     if not active_trainset:
         logger.warning("No examples found matching the filter.")
@@ -166,98 +227,112 @@ def run_benchmark():
     passed_format = 0
     passed_logic = 0
     
-    import time
-    time.sleep(0.5) # Initial short delay
+    time.sleep(0.5)
 
     for i, example in enumerate(active_trainset):
-        # Adjust index for display if we skipped some
-        display_index = i + (args.start_index if args.start_index > 0 else 1) 
-        if args.filter: display_index = i + 1 # Reset matching logic if filtering by string
+        display_index = i + (args.start_index if args.start_index > 0 else 1)
+        if args.filter:
+            display_index = i + 1
 
         user_input = example.user_input
         expected_scenario = example.scenario_id
         expected_problem = example.problem_id
         
-        # Generache Cache Key (Hash of user input)
-        input_hash = hashlib.md5(user_input.encode('utf-8')).hexdigest()
+        # Generate Cache Key
+        cache_key = hashlib.md5(f"{args.mode}:{user_input}".encode('utf-8')).hexdigest()
         
-        cached_response = cache.get(input_hash)
-        response_text = ""
+        cached_response = cache.get(cache_key)
+        response_data = None
         is_cache_hit = False
 
         if cached_response and not args.no_cache:
-            response_text = cached_response
+            response_data = cached_response
             is_cache_hit = True
             logger.info(f"\n--- Test Case {display_index}: {expected_scenario} + {expected_problem} (⚡ Cache Hit) ---")
         else:
-            time.sleep(args.delay) # Use configured delay
+            time.sleep(args.delay)
             logger.info(f"\n--- Test Case {display_index}: {expected_scenario} + {expected_problem} (🌐 API Call) ---")
             
-            # Retry loop for Rate Limiting and Server Errors
             max_retries = 5
             for attempt in range(max_retries):
                 try:
-                    response = client.models.generate_content(
-                        model=MODEL_NAME,
-                        contents=[SYSTEM_PROMPT, f"User Input: {user_input}"],
-                        config=genai.types.GenerateContentConfig(response_mime_type="application/json")
-                    )
-                    response_text = response.text.strip()
+                    if args.mode == "dspy" and dspy_expert:
+                        # DSPy Mode: Use unified module
+                        prediction = dspy_expert(user_input=user_input)
+                        response_data = {
+                            "scenario_id": prediction.scenario_id,
+                            "problem_id": prediction.problem_id,
+                            "emotion": prediction.emotion,
+                            "reasoning": prediction.reasoning,
+                            "adjustment_json": prediction.adjustment_json
+                        }
+                    else:
+                        # Legacy Mode: Direct API call
+                        response = client.models.generate_content(
+                            model=MODEL_NAME,
+                            contents=[LEGACY_SYSTEM_PROMPT, f"User Input: {user_input}"],
+                            config=genai.types.GenerateContentConfig(response_mime_type="application/json")
+                        )
+                        response_text = response.text.strip()
+                        
+                        # Parse JSON
+                        json_match = re.search(r"```json\s*(\{.*?\})\s*```", response_text, re.DOTALL)
+                        if json_match:
+                            clean_text = json_match.group(1)
+                        else:
+                            start = response_text.find('{')
+                            end = response_text.rfind('}')
+                            if start != -1 and end != -1:
+                                clean_text = response_text[start:end+1]
+                            else:
+                                raise ValueError("No JSON found")
+                        
+                        parsed = json.loads(clean_text)
+                        analysis = parsed.get("analysis", {})
+                        if isinstance(analysis, list):
+                            analysis = analysis[0] if analysis else {}
+                        
+                        detected_scenario_obj = analysis.get("detected_scenario", {})
+                        detected_problem_obj = analysis.get("detected_problem", {})
+                        if isinstance(detected_scenario_obj, list):
+                            detected_scenario_obj = detected_scenario_obj[0] if detected_scenario_obj else {}
+                        if isinstance(detected_problem_obj, list):
+                            detected_problem_obj = detected_problem_obj[0] if detected_problem_obj else {}
+                        
+                        response_data = {
+                            "scenario_id": detected_scenario_obj.get("id", ""),
+                            "problem_id": detected_problem_obj.get("id", ""),
+                            "emotion": analysis.get("emotion", ""),
+                            "reasoning": "",
+                            "adjustment_json": json.dumps(parsed.get("adjustment", {}), ensure_ascii=False)
+                        }
                     
                     # Update Cache
-                    cache[input_hash] = response_text
+                    cache[cache_key] = response_data
                     save_cache(cache)
-                    
-                    break # Success
+                    break
 
                 except Exception as e:
                     error_str = str(e)
                     if "429" in error_str or "503" in error_str:
                         wait_time = 30 * (attempt + 1)
-                        if "503" in error_str: wait_time += 10 # Add extra buffer for overload
+                        if "503" in error_str:
+                            wait_time += 10
                         logger.warning(f"⚠️ API issues ({error_str[:50]})... Waiting {wait_time}s before retry ({attempt+1}/{max_retries})...")
                         time.sleep(wait_time)
                     else:
                         logger.error(f"API Error: {e}")
                         break
         
-        if not response_text:
+        if not response_data:
             continue
 
-        # Validating Response
+        # Validate Response
         try:
-            # Clean JSON using Regex
-            json_match = re.search(r"```json\s*(\{.*?\})\s*```", response_text, re.DOTALL)
-            if json_match:
-                clean_text = json_match.group(1)
-            else:
-                 # Fallback
-                start = response_text.find('{')
-                end = response_text.rfind('}')
-                if start != -1 and end != -1:
-                    clean_text = response_text[start:end+1]
-                else:
-                    raise ValueError("No JSON found")
-
-            data = json.loads(clean_text)
             passed_format += 1
             
-            # Logic Check
-            analysis = data.get("analysis", {})
-            if isinstance(analysis, list):
-                logger.warning(f"⚠️ 'analysis' is a list, taking first item if available. Data: {analysis}")
-                analysis = analysis[0] if analysis else {}
-            
-            detected_scenario_obj = analysis.get("detected_scenario", {})
-            detected_problem_obj = analysis.get("detected_problem", {})
-
-            if isinstance(detected_scenario_obj, list):
-                 detected_scenario_obj = detected_scenario_obj[0] if detected_scenario_obj else {}
-            if isinstance(detected_problem_obj, list):
-                 detected_problem_obj = detected_problem_obj[0] if detected_problem_obj else {}
-
-            detected_scenario = detected_scenario_obj.get("id")
-            detected_problem = detected_problem_obj.get("id")
+            detected_scenario = response_data.get("scenario_id", "")
+            detected_problem = response_data.get("problem_id", "")
             
             # Flexible matching
             scenario_match = expected_scenario in detected_scenario if detected_scenario else False
@@ -269,16 +344,17 @@ def run_benchmark():
             else:
                 logger.info(f"❌ Logic Mismatch: Exp({expected_scenario}, {expected_problem}) vs Act({detected_scenario}, {detected_problem})")
                 
-        except json.JSONDecodeError:
-            logger.info("❌ JSON Parse Failed")
-            logger.debug(response_text)
+        except Exception as e:
+            logger.info(f"❌ Validation Failed: {e}")
 
     logger.info("\n" + "="*30)
-    logger.info("BENCHMARKS RESULTS")
+    logger.info("BENCHMARK RESULTS")
     logger.info("="*30)
+    logger.info(f"Mode: {args.mode.upper()}")
     logger.info(f"Total Examples: {len(active_trainset)}")
-    logger.info(f"JSON Structure Validity: {passed_format}/{len(active_trainset)} ({passed_format/len(active_trainset)*100:.1f}%)" if len(active_trainset) > 0 else "N/A")
-    logger.info(f"Scenario/Problem Accuracy: {passed_logic}/{len(active_trainset)} ({passed_logic/len(active_trainset)*100:.1f}%)" if len(active_trainset) > 0 else "N/A")
-    
+    if len(active_trainset) > 0:
+        logger.info(f"JSON Structure Validity: {passed_format}/{len(active_trainset)} ({passed_format/len(active_trainset)*100:.1f}%)")
+        logger.info(f"Scenario/Problem Accuracy: {passed_logic}/{len(active_trainset)} ({passed_logic/len(active_trainset)*100:.1f}%)")
+
 if __name__ == "__main__":
     run_benchmark()

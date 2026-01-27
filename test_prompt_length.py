@@ -28,7 +28,7 @@ from dspy_trainset import trainset
 
 # 配置 DSPy LM
 API_KEY = os.getenv("GEMINI_API_KEY")
-lm = dspy.LM("gemini/gemini-2.5-pro", api_key=API_KEY)
+lm = dspy.LM("gemini/gemini-2.5-pro", api_key=API_KEY, max_tokens=4096)
 dspy.configure(lm=lm)
 
 print("=" * 80)

@@ -21,25 +21,13 @@ PROJECT_ROOT = BASE_DIR.parent if BASE_DIR.name == "voice_to_json_app" else BASE
 # ============================================================================
 
 class HearingAidAnalysisSignature(dspy.Signature):
-    """你是一位專業聽力師 AI 助手。
+    """你是一位專業聽力師 AI 助手。根據使用者描述的聽力問題，識別場景和問題類型，並提供參數調整建議。
     
-    根據使用者描述的聽力問題，識別場景 (CoSS Scenario) 和問題類型 (Bennett Problem)，
-    並提供具體的助聽器參數調整建議。
-    
-    ## 場景庫 (CoSS Scenarios)
-    使用以下場景庫來識別使用者的情境：
+    ## 場景庫
     {scenario_library}
     
     ## 調整規則
-    當識別到以下 Problem ID 時，必須使用對應的參數：
     {adjustment_rules}
-    
-    ## 臨床知識
-    {knowledge_base}
-    
-    ## 緊急舒適規則
-    ⚠️ CRITICAL: 若使用者表達極端負面情緒（痛、爛透了、受不了、要哭了），
-    強制使用 #19 (Too Loud/Painful)，立即降低 MPO 和增益以確保安全。
     """
     
     # 輸入欄位
@@ -47,21 +35,41 @@ class HearingAidAnalysisSignature(dspy.Signature):
         desc="使用者描述的聽力問題或抱怨，可能是中文或英文"
     )
     
-    # 輸出欄位
+    # 輸出欄位 - 將規則下放到 desc 中
     scenario_id: str = dspy.OutputField(
-        desc="識別的 CoSS 場景 ID，例如 'SC-02' 表示吵雜公共環境。若無法識別則使用 'Global'"
+        desc="""識別的 CoSS 場景 ID (如 SC-02, SC-07)。
+        規則：
+        - SC-02：餐廳/吵雜環境中的一對一對話
+        - SC-07：雞尾酒會/派對/群體對話
+        - Global：僅用於極短且高度負面的輸入 (中文≤10字，英文≤5詞)
+        若無法識別則使用 'Global'"""
     )
+    
     problem_id: str = dspy.OutputField(
-        desc="識別的 Bennett 問題 ID，例如 '#37' 表示噪音環境困難。須以 # 符號開頭"
+        desc="""識別的 Bennett 問題 ID，須以 # 開頭。
+        關鍵區分規則：
+        - #4 (Soft sounds too loud)：安靜環境 + 微弱持續機械聲 (時鐘、冰箱) = 增益過高
+        - #28 (Unwanted sounds)：吵雜環境 + 環境噪音遮蔽語音 = 噪音問題
+        - #37 (Speech in noise)：社交場合聽不清語音
+        - #5 (Specific person)：僅用於個人語音特徵問題 (聲音太輕、口音)
+        - #19 (Too loud/Pain)：整體過大、疼痛、緊急舒適需求
+        回音處理：大空間回音歸類為 #37，非 #5"""
     )
+    
     emotion: str = dspy.OutputField(
-        desc="偵測到的使用者情緒，例如 'Frustrated', 'Neutral', 'Pain', 'Angry'"
+        desc="偵測到的使用者情緒 (Frustrated, Neutral, Pain, Angry)。若表達極端負面情緒（痛、爛透了），應優先考慮 #19"
     )
+    
     reasoning: str = dspy.OutputField(
-        desc="Chain-of-Thought 推論過程，解釋為何選擇該場景和問題"
+        desc="""Chain-of-Thought 推論過程。必須包含：
+        1. 環境判斷：安靜 or 吵雜
+        2. 聲源分析：機械音/環境噪音/語音
+        3. 說話者分析：一對一 or 群體
+        4. 衝突檢查：是否有矛盾需求"""
     )
+    
     adjustment_json: str = dspy.OutputField(
-        desc="JSON 格式的參數調整建議，包含 action_summary, parameters, clinical_notes"
+        desc="JSON 格式的參數調整建議，包含 action_summary 和 parameters 欄位"
     )
 
 
@@ -116,31 +124,61 @@ class HearingAidExpert(dspy.Module):
     """助聽器專家 DSPy Module
     
     使用 Chain-of-Thought 進行推論，識別場景和問題，並提供調整建議。
-    可透過 BootstrapFewShot 編譯以自動優化。
-    
-    重要：Context 已整合到 Signature docstring 中，forward() 只傳遞純 user_input。
+    規則指引已分散到各 OutputField 的 desc 中以提高輸出完整性。
     """
     
     def __init__(self):
         super().__init__()
         
-        # 動態建立包含完整 Context 的 Signature
-        # 將 Context 注入 Signature docstring 的佔位符
+        # 注入場景庫和調整規則到 docstring
+        formatted_doc = HearingAidAnalysisSignature.__doc__.format(
+            scenario_library=SCENARIO_LIBRARY,
+            adjustment_rules=json.dumps(list(ADJUSTMENT_RULES.get("mappings", {}).keys()), ensure_ascii=False)
+        )
+        
+        # 定義詳細的 Field desc (從 HearingAidAnalysisSignature 複製)
+        scenario_desc = """識別的 CoSS 場景 ID (如 SC-02, SC-07)。
+        規則：
+        - SC-02：餐廳/吵雜環境中的一對一對話
+        - SC-07：雞尾酒會/派對/群體對話
+        - Global：僅用於極短且高度負面的輸入 (中文≤10字，英文≤5詞)
+        若無法識別則使用 'Global'"""
+        
+        problem_desc = """識別的 Bennett 問題 ID，須以 # 開頭。
+        關鍵區分規則：
+        - #4 (Soft sounds too loud)：安靜環境 + 微弱持續機械聲 (時鐘、冰箱) = 增益過高
+        - #28 (Unwanted sounds)：吵雜環境 + 環境噪音遮蔽語音 = 噪音問題
+        - #37 (Speech in noise)：社交場合聽不清語音
+        - #5 (Specific person)：僅用於個人語音特徵問題 (聲音太輕、口音)
+        - #19 (Too loud/Pain)：整體過大、疼痛、緊急舒適需求
+        回音處理：大空間回音歸類為 #37，非 #5"""
+        
+        reasoning_desc = """Chain-of-Thought 推論過程。必須包含：
+        1. 環境判斷：安靜 or 吵雜
+        2. 聲源分析：機械音/環境噪音/語音
+        3. 說話者分析：一對一 or 群體
+        4. 衝突檢查：是否有矛盾需求"""
+        
+        # 建立包含 Context 的新 Signature
         signature_with_context = type(
             'HearingAidAnalysisSignatureWithContext',
             (dspy.Signature,),
             {
-                '__doc__': HearingAidAnalysisSignature.__doc__.format(
-                    scenario_library=SCENARIO_LIBRARY,
-                    adjustment_rules=json.dumps(list(ADJUSTMENT_RULES.get("mappings", {}).keys()), ensure_ascii=False),
-                    knowledge_base=KNOWLEDGE_BASE
-                ),
+                '__doc__': formatted_doc,
+                '__annotations__': {
+                    'user_input': str,
+                    'scenario_id': str,
+                    'problem_id': str,
+                    'emotion': str,
+                    'reasoning': str,
+                    'adjustment_json': str,
+                },
                 'user_input': dspy.InputField(desc="使用者描述的聽力問題或抱怨，可能是中文或英文"),
-                'scenario_id': dspy.OutputField(desc="識別的 CoSS 場景 ID，例如 'SC-02' 表示吵雜公共環境。若無法識別則使用 'Global'"),
-                'problem_id': dspy.OutputField(desc="識別的 Bennett 問題 ID，例如 '#37' 表示噪音環境困難。須以 # 符號開頭"),
-                'emotion': dspy.OutputField(desc="偵測到的使用者情緒，例如 'Frustrated', 'Neutral', 'Pain', 'Angry'"),
-                'reasoning': dspy.OutputField(desc="Chain-of-Thought 推論過程，解釋為何選擇該場景和問題"),
-                'adjustment_json': dspy.OutputField(desc="JSON 格式的參數調整建議，包含 action_summary, parameters, clinical_notes")
+                'scenario_id': dspy.OutputField(desc=scenario_desc),
+                'problem_id': dspy.OutputField(desc=problem_desc),
+                'emotion': dspy.OutputField(desc="偵測到的使用者情緒 (Frustrated, Neutral, Pain, Angry)。若表達極端負面情緒，應優先考慮 #19"),
+                'reasoning': dspy.OutputField(desc=reasoning_desc),
+                'adjustment_json': dspy.OutputField(desc="JSON 格式的參數調整建議，包含 action_summary 和 parameters 欄位"),
             }
         )
         

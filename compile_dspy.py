@@ -150,9 +150,9 @@ def compile_expert(
     if not api_key:
         raise ValueError("GEMINI_API_KEY not found in environment variables")
     
-    lm = dspy.LM(MODEL_NAME, api_key=api_key)
+    lm = dspy.LM(MODEL_NAME, api_key=api_key, max_tokens=4096)
     dspy.configure(lm=lm)
-    print(f"[OK] Configured LM: {MODEL_NAME}")
+    print(f"[OK] Configured LM: {MODEL_NAME} (max_tokens=4096)")
     
     # 準備訓練集 (轉換格式)
     dspy_trainset = []
