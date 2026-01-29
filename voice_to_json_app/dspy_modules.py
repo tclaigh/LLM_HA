@@ -146,17 +146,20 @@ class HearingAidExpert(dspy.Module):
         
         problem_desc = """識別的 Bennett 問題 ID，須以 # 開頭。
         關鍵區分規則：
-        - #4 (Soft sounds too loud)：安靜環境 + 微弱持續機械聲 (時鐘、冰箱) = 增益過高
+        - #4 (Soft sounds too loud)：僅限「安靜環境」+「微弱持續機械聲」(如時鐘、冰箱) 令人煩躁。若為「聽不見小聲語音」，請選 #5 或 #78。
+        - #2 (Sudden Loud)：突發、短暫的巨大聲響 (如喇叭聲、關門聲) 導致嚇一跳 (Startle)。
         - #28 (Unwanted sounds)：吵雜環境 + 環境噪音遮蔽語音 = 噪音問題
         - #37 (Speech in noise)：社交場合聽不清語音
         - #5 (Specific person)：僅用於個人語音特徵問題 (聲音太輕、口音)
-        - #19 (Too loud/Pain)：整體過大、疼痛、緊急舒適需求
+        - #19 (Too loud/Pain)：持續性的整體聲音過大或物理疼痛。若為突發聲響請選 #2。
         回音處理：大空間回音歸類為 #37，非 #5"""
         
         reasoning_desc = """Chain-of-Thought 推論過程。必須包含：
         1. 環境判斷：安靜 or 吵雜
         2. 聲源分析：機械音/環境噪音/語音
-        3. 說話者分析：一對一 or 群體
+        3. 關鍵字陷阱檢查：
+           - "Soft sounds" 是指 "太吵"(#4) 還是 "聽不到"(#5/#78)？
+           - "Loud" 是指 "突發嚇一跳"(#2) 還是 "持續太大聲"(#19)？
         4. 衝突檢查：是否有矛盾需求"""
         
         # 建立包含 Context 的新 Signature

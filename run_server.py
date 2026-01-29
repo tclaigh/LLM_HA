@@ -2,6 +2,10 @@ import os
 import sys
 import subprocess
 
+# 設定 Console 輸出為 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 PORT = 8000
 
 def start_server():

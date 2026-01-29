@@ -19,6 +19,16 @@ import sys
 from types import ModuleType
 from pathlib import Path
 
+# 1. 強制將輸出編碼設為 UTF-8 (解決 Windows cp950 問題)
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+if sys.stderr.encoding != 'utf-8':
+    sys.stderr.reconfigure(encoding='utf-8')
+
+# 2. 嘗試關閉 DSPy 的顏色與進度條 (如果 dspy 支援這些設定)
+os.environ["DSPY_DISPLAY_PROGRESS"] = "False" 
+os.environ["TQDM_DISABLE"] = "1"  # 關閉 tqdm 進度條
+
 # Configure Logging
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("Benchmark")
@@ -147,9 +157,10 @@ def init_dspy_expert():
         
         # 載入統一模組
         sys.path.insert(0, str(PROJECT_ROOT / "voice_to_json_app"))
-        from dspy_modules import HearingAidExpert
+        from dspy_modules import HearingAidExpert, load_compiled_expert
         
-        expert = HearingAidExpert()
+        # 使用 load_compiled_expert 自動嘗試載入編譯後的權重
+        expert = load_compiled_expert()
         logger.info("[DSPy] HearingAidExpert Module initialized successfully")
         return expert
     except ImportError as e:
@@ -348,13 +359,13 @@ def run_benchmark():
             logger.info(f"❌ Validation Failed: {e}")
 
     logger.info("\n" + "="*30)
-    logger.info("BENCHMARK RESULTS")
+    logger.info("測試結果報告")
     logger.info("="*30)
-    logger.info(f"Mode: {args.mode.upper()}")
-    logger.info(f"Total Examples: {len(active_trainset)}")
+    logger.info(f"模式: {args.mode.upper()}")
+    logger.info(f"總範例數: {len(active_trainset)}")
     if len(active_trainset) > 0:
-        logger.info(f"JSON Structure Validity: {passed_format}/{len(active_trainset)} ({passed_format/len(active_trainset)*100:.1f}%)")
-        logger.info(f"Scenario/Problem Accuracy: {passed_logic}/{len(active_trainset)} ({passed_logic/len(active_trainset)*100:.1f}%)")
+        logger.info(f"JSON 結構有效性: {passed_format}/{len(active_trainset)} ({passed_format/len(active_trainset)*100:.1f}%)")
+        logger.info(f"場景/問題 準確率: {passed_logic}/{len(active_trainset)} ({passed_logic/len(active_trainset)*100:.1f}%)")
 
 if __name__ == "__main__":
     run_benchmark()

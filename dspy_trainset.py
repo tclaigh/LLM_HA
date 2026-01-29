@@ -563,4 +563,57 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
+    # Example 31: #2 vs #19 Contrast (Sudden Loud)
+    dspy.Example(
+        user_input="走在路上突然一台卡車按喇叭，那個聲音大到我整個人跳起來，心臟都要停了。",
+        scenario_id="SC-21",
+        problem_id="#2",
+        reasoning="User was startled by a SUDDEN loud sound (horn) in a busy street (SC-21). While the sound was 'too loud', the key reaction is 'startle/jump' (#2). Strategy: Aggressive Impulse Noise Reduction is more appropriate than just lowering overall Gain (#19). Check Keyword Trap: 'Sudden/Startle' -> #2.",
+        adjustment={
+            "action_summary": "抑制突發脈衝噪音",
+            "parameters": {
+                "impulse_noise_reduction": "max",
+                "attack_time_ms": 1,
+                "transient_noise_reduction": "max",
+                "MPO_change_dB": -3
+            },
+            "clinical_notes": "針對突發性嚇人聲響，優先處理 Impulse Noise。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 32: #4 Negative Case (Desired Soft Sounds)
+    dspy.Example(
+        user_input="在安靜的房間裡，我太太說話比較小聲，我都聽不太清楚，要請她重複。",
+        scenario_id="SC-01",
+        problem_id="#5",
+        reasoning="User is in a quiet room (SC-01). Issue is INAUDIBILITY of soft speech. KEYWORD TRAP: 'Soft sounds'. This is NOT #4 (Soft sounds too loud/annoying). This is #5 (Specific person/Soft speech) or #78. Strategy: Increase Gain for Soft Sounds (G50).",
+        adjustment={
+            "action_summary": "增強輕柔語音可聽性",
+            "parameters": {
+                "G50_speech_frequencies_dB": 5,
+                "compression_ratio": 2.2,
+                "expansion_threshold_dB": 35
+            },
+            "clinical_notes": "區分 '聽不到小聲' (#5/#78) 與 '小聲太吵' (#4) 至關重要。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 33: Conflict Case (#36 Sharp vs #37 Clarity)
+    dspy.Example(
+        user_input="聲音聽起來很尖很刺，像鐵罐聲，但如果把聲音轉小，在餐廳我又聽不清楚朋友說話。",
+        scenario_id="SC-02",
+        problem_id="#36",
+        reasoning="User reports 'sharp/tinny' (#36) AND 'cannot hear in noise' (#37). CONFLICT: Reducing highs fixes #36 but hurts #37. PRIORITY: Physical discomfort (#36) usually leads to rejection, so it must be addressed first, but carefully. Strategy: Lower G80 (Loud) High Frequencies for comfort, but maintain G50 (Soft) High Frequencies for clarity. Use Frequency Compression.",
+        adjustment={
+            "action_summary": "平衡舒適度與清晰度：降低大音量高頻增益",
+            "parameters": {
+                "G80_high_freq_dB": -4,
+                "G50_high_freq_dB": 0,
+                "frequency_lowering": "on",
+                "treble_reduction": "moderate"
+            },
+            "clinical_notes": "舒適度優先 (Rule #36)，但需保留語音線索。"
+        }
+    ).with_inputs("user_input"),
+
 ]

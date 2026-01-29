@@ -7,6 +7,10 @@ Optimize compiled_expert.json
 import json
 from pathlib import Path
 
+# 設定 Console 輸出為 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 # 精簡對照表 - 將冗長描述替換為簡短版
 SUMMARY_MAP = {
     "最大化降噪並聚焦前方方向性": "最大化降噪，聚焦前方",

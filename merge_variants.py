@@ -5,7 +5,12 @@ Merge Generated Variants into Trainset
 將 generated_variants.json 中的變體轉換為 DSPy Example 格式並加入到 trainset
 """
 
+import sys
 import json
+
+# 設定 Console 輸出為 UTF-8
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
 from pathlib import Path
 
 # 讀取生成的變體
