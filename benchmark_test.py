@@ -193,7 +193,7 @@ def run_benchmark():
     parser = argparse.ArgumentParser(description="Run Hearing Aid Benchmark")
     parser.add_argument("--filter", type=str, help="Filter by Scenario ID (e.g., SC-02) or Problem ID")
     parser.add_argument("--no-cache", action="store_true", help="Disable cache and force API calls")
-    parser.add_argument("--delay", type=float, default=7.0, help="Delay in seconds between API calls (default: 7.0s)")
+    parser.add_argument("--delay", type=float, default=0.1, help="Delay in seconds between API calls (default: 0.1s)")
     parser.add_argument("--start-index", type=int, default=0, help="Start from specific example index (1-based)")
     parser.add_argument("--mode", type=str, choices=["dspy", "legacy"], default="dspy",
                         help="Benchmark mode: 'dspy' (use unified module) or 'legacy' (direct API)")
@@ -338,22 +338,28 @@ def run_benchmark():
         if not response_data:
             continue
 
-        # Validate Response
+        # Validate Response using Standard Metric
         try:
             passed_format += 1
             
-            detected_scenario = response_data.get("scenario_id", "")
-            detected_problem = response_data.get("problem_id", "")
+            # Construct a mock Prediction object for the metric
+            class MockPrediction:
+                def __init__(self, data):
+                    self.scenario_id = data.get("scenario_id", "")
+                    self.problem_id = data.get("problem_id", "")
             
-            # Flexible matching
-            scenario_match = expected_scenario in detected_scenario if detected_scenario else False
-            problem_match = expected_problem in detected_problem if detected_problem else False
+            prediction = MockPrediction(response_data)
             
-            if scenario_match and problem_match:
+            # Use the shared metric
+            from dspy_metrics import assess_hearing_aid_response
+            
+            is_correct = assess_hearing_aid_response(example, prediction)
+            
+            if is_correct:
                 passed_logic += 1
                 logger.info("✅ Logic Match")
             else:
-                logger.info(f"❌ Logic Mismatch: Exp({expected_scenario}, {expected_problem}) vs Act({detected_scenario}, {detected_problem})")
+                logger.info(f"❌ Logic Mismatch: Exp({expected_scenario}, {expected_problem}) vs Act({prediction.scenario_id}, {prediction.problem_id})")
                 
         except Exception as e:
             logger.info(f"❌ Validation Failed: {e}")

@@ -603,7 +603,7 @@ trainset = [
         user_input="聲音聽起來很尖很刺，像鐵罐聲，但如果把聲音轉小，在餐廳我又聽不清楚朋友說話。",
         scenario_id="SC-02",
         problem_id="#36",
-        reasoning="User reports 'sharp/tinny' (#36) AND 'cannot hear in noise' (#37). CONFLICT: Reducing highs fixes #36 but hurts #37. PRIORITY: Physical discomfort (#36) usually leads to rejection, so it must be addressed first, but carefully. Strategy: Lower G80 (Loud) High Frequencies for comfort, but maintain G50 (Soft) High Frequencies for clarity. Use Frequency Compression.",
+        reasoning="User reports 'sharp/tinny' (#36) AND 'cannot hear in noise' (#37). Context is 'Restaurant' (SC-02). CONFLICT: Reducing highs fixes #36 but hurts #37. PRIORITY: Physical discomfort (#36) usually leads to rejection, so it must be addressed first, but carefully. Strategy: Lower G80 (Loud) High Frequencies for comfort, but maintain G50 (Soft) High Frequencies for clarity. Use Frequency Compression.",
         adjustment={
             "action_summary": "平衡舒適度與清晰度：降低大音量高頻增益",
             "parameters": {
@@ -613,6 +613,60 @@ trainset = [
                 "treble_reduction": "moderate"
             },
             "clinical_notes": "舒適度優先 (Rule #36)，但需保留語音線索。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 34: Targeted Fix - SC-07 vs SC-02 (Party vs Restaurant)
+    dspy.Example(
+        user_input="我在公司聚餐，大家走來走去聊天，這裡一堆人同時講話，我根本聽不清誰在叫我。",
+        scenario_id="SC-07",
+        problem_id="#37",
+        reasoning="User is at a 'company party' (gathering), with 'people walking around' (dynamic sources) and 'many people talking at once' (Babble noise). This distinguishes SC-07 (Group/Party) from SC-02 (Fixed One-on-One Restaurant). The problem is Speech in Noise (#37). Strategy: 'Speech in Loud Noise' program with Spatial Noise Cancellation.",
+        adjustment={
+            "action_summary": "開啟派對模式：360度語音偵測",
+            "parameters": {
+                "program": "speech_in_loud_noise",
+                "directionality_mode": "adaptive_spatial",
+                "speech_enhancement_level": 5,
+                "noise_reduction_level": 4
+            },
+            "clinical_notes": "多重流動聲源環境 (SC-07) 需啟用空間語音追蹤功能，而非單純的前方聚焦 (SC-02)。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 35: Targeted Fix - #19 vs #2 (Pain vs Startle)
+    dspy.Example(
+        user_input="我只要去聽戲劇表演，那些忽大忽小的聲音就讓我不舒服，覺得耳朵壓力很大，很累。",
+        scenario_id="SC-14",
+        problem_id="#19",
+        reasoning="User mentions 'fluctuating sounds' (dynamics) causing 'discomfort/pressure/fatigue'. Unlike #2 (Startle) which is a reaction to a single sudden event, this is a sustained tolerance issue (#19) due to wide dynamic range. Strategy: Compress the dynamic range (Increase WDRC ratios) and reduce MPO.",
+        adjustment={
+            "action_summary": "增加壓縮比以改善動態範圍舒適度",
+            "parameters": {
+                "compression_ratio_increase": 0.5,
+                "MPO_change_dB": -4,
+                "G80_all_channels_dB": -3,
+                "attack_time_ms": 10
+            },
+            "clinical_notes": "劇院環境 (SC-14) 的動態範圍常導致舒適度問題 (#19)，需透過壓縮處理而非單純降噪。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 36: Targeted Fix - #28 vs #37 (Noise vs Speech in Noise)
+    dspy.Example(
+        user_input="火車經過的聲音太吵了，蓋過了我朋友說話的聲音。",
+        scenario_id="SC-08",
+        problem_id="#28",
+        reasoning="User explicitly states 'Train noise' (Non-speech source) is 'covering' speech. While speech intelligibility is affected, the ROOT CAUSE is the Environmental Noise (#28), not the speech signal itself. If the user said 'I can't hear speech' without blaming a specific noise, it might be #37. Here, we must attack the Noise (#28).",
+        adjustment={
+            "action_summary": "強效抑制交通噪音",
+            "parameters": {
+                "noise_reduction_level": 5,
+                "transient_noise_reduction": "medium",
+                "G65_low_freq_dB": -6,
+                "speech_enhancement": "on"
+            },
+            "clinical_notes": "當明確指出噪音源 (如火車、風扇) 干擾對話時，歸類為 #28 並針對該噪音源頻譜進行抑制。"
         }
     ).with_inputs("user_input"),
 

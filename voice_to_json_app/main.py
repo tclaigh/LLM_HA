@@ -78,15 +78,15 @@ def get_dspy_expert():
             if str(BASE_DIR) not in sys.path:
                 sys.path.insert(0, str(BASE_DIR))
             
-            from dspy_modules import HearingAidExpert, ADJUSTMENT_RULES
+            from dspy_modules import HearingAidExpert, ADJUSTMENT_RULES, load_compiled_expert
             
             # Configure DSPy LM (增加 max_tokens 確保輸出完整)
             lm = dspy.LM("gemini/gemini-2.5-flash", api_key=API_KEY, max_tokens=4096)
             dspy.configure(lm=lm)
             
-            # 使用統一的 HearingAidExpert 模組
-            DSPY_EXPERT = HearingAidExpert()
-            logger.info("DSPy HearingAidExpert Module loaded successfully")
+            # 使用 load_compiled_expert 自動載入優化後的模型
+            DSPY_EXPERT = load_compiled_expert()
+            logger.info("DSPy HearingAidExpert Module loaded successfully (Optimized)")
         except Exception as e:
             logger.error(f"Failed to load DSPy Expert: {e}")
             raise

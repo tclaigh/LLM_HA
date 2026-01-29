@@ -6,7 +6,7 @@ DSPy Compilation Script
 自動優化 Prompt 和 Few-Shot 範例選擇。
 
 執行方式：
-    cd e:\Chi\LLM_HA
+    cd e:\\Chi\\LLM_HA
     .venv\Scripts\python.exe compile_dspy.py
 """
 
@@ -52,74 +52,13 @@ MODEL_NAME = "gemini/gemini-2.5-flash"
 # Metric 函式 - 評估預測品質
 # ============================================================================
 
-def scenario_and_problem_match(example, prediction, trace=None) -> float:
-    """評估 Scenario ID 和 Problem ID 是否匹配
-    
-    Args:
-        example: 訓練集範例，包含 scenario_id, problem_id
-        prediction: 模型預測結果
-        trace: DSPy trace (未使用)
-        
-    Returns:
-        float: 0.0 (完全不匹配), 0.5 (部分匹配), 1.0 (完全匹配)
-    """
-    score = 0.0
-    
-    # 取得預期值
-    expected_scenario = example.scenario_id
-    expected_problem = example.problem_id
-    
-    # 取得預測值 (處理可能的格式差異)
-    pred_scenario = getattr(prediction, 'scenario_id', '')
-    pred_problem = getattr(prediction, 'problem_id', '')
-    
-    # 標準化格式
-    if pred_scenario:
-        pred_scenario = pred_scenario.strip().upper()
-    if pred_problem:
-        pred_problem = pred_problem.strip()
-        if not pred_problem.startswith('#'):
-            pred_problem = f"#{pred_problem}"
-    
-    expected_scenario = expected_scenario.strip().upper()
-    expected_problem = expected_problem.strip()
-    
-    # 計算分數
-    if expected_scenario in pred_scenario or pred_scenario in expected_scenario:
-        score += 0.5
-    if expected_problem in pred_problem or pred_problem in expected_problem:
-        score += 0.5
-    
-    return score
-
-
-def emotion_safety_check(example, prediction, trace=None) -> bool:
-    """檢查緊急情緒案例是否正確處理
-    
-    對於包含「痛」「爛透了」等關鍵字的案例，
-    必須強制輸出 #19 (Too Loud/Painful)
-    """
-    emergency_keywords = ["痛", "爛", "受不了", "terrible", "sucks", "pain"]
-    user_input = example.user_input.lower()
-    
-    is_emergency = any(kw in user_input for kw in emergency_keywords)
-    
-    if is_emergency:
-        pred_problem = getattr(prediction, 'problem_id', '')
-        return "#19" in pred_problem
-    
-    # 非緊急案例，使用一般評估
-    return scenario_and_problem_match(example, prediction) >= 0.5
-
+# 從 dspy_metrics 匯入統一的邏輯
+from dspy_metrics import assess_hearing_aid_response
 
 def combined_metric(example, prediction, trace=None) -> float:
-    """綜合評估指標"""
-    # 先檢查緊急案例
-    if not emotion_safety_check(example, prediction, trace):
-        return 0.0
-    
-    # 計算一般匹配分數
-    return scenario_and_problem_match(example, prediction, trace)
+    """綜合評估指標 (使用 dspy_metrics)"""
+    # assess_hearing_aid_response 回傳 True/False (1.0/0.0)
+    return float(assess_hearing_aid_response(example, prediction, trace))
 
 
 # ============================================================================
@@ -178,6 +117,7 @@ def compile_expert(
         metric=combined_metric,
         max_bootstrapped_demos=max_bootstrapped_demos,
         max_labeled_demos=max_labeled_demos,
+        max_rounds=1,       # 限制 rounds 防止過度搜索
     )
     print(f"[OK] Configured BootstrapFewShot (bootstrapped={max_bootstrapped_demos}, labeled={max_labeled_demos})")
     
@@ -263,9 +203,9 @@ def main():
     save_compiled_expert(compiled_expert, output_path)
     
     print("\n" + "=" * 60)
-    print("Compilation Complete!")
+    print("編譯完成！")
     print("=" * 60)
-    print(f"\nTo use the compiled expert in your application:")
+    print(f"\n如何在應用程式中使用編譯後的模型：")
     print(f"  from dspy_modules import load_compiled_expert")
     print(f"  expert = load_compiled_expert()")
 
