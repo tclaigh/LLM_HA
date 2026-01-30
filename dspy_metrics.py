@@ -78,12 +78,22 @@ def assess_hearing_aid_response(example, prediction, trace=None):
     """
     # 1. 安全檢查 (Emergency Comfort Mode)
     # 如果是緊急情緒但沒給出 #19，直接 0 分
-    if not emotion_safety_check(example, prediction):
+    is_safe = emotion_safety_check(example, prediction)
+    if not is_safe:
+        print(f"DEBUG: Safety Check Failed for {example.scenario_id} {example.problem_id}")
         return False # 0.0
 
     # 2. 核心邏輯檢查
     # 必須同時命中 Scenario ID 與 Problem ID
-    s_match = scenario_match(example.scenario_id, getattr(prediction, 'scenario_id', ''))
-    p_match = problem_match(example.problem_id, getattr(prediction, 'problem_id', ''))
+    pred_sc = getattr(prediction, 'scenario_id', '')
+    pred_pb = getattr(prediction, 'problem_id', '')
     
+    s_match = scenario_match(example.scenario_id, pred_sc)
+    p_match = problem_match(example.problem_id, pred_pb)
+    
+    if not s_match:
+        print(f"DEBUG: S-Mismatch! Exp '{example.scenario_id}' vs Act '{pred_sc}'")
+    if not p_match:
+        print(f"DEBUG: P-Mismatch! Exp '{example.problem_id}' vs Act '{pred_pb}'")
+        
     return s_match and p_match

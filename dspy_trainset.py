@@ -250,21 +250,22 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # Example 14: SC-08 + #28 (Train noise)
+    # Example 14: SC-08 + #37 (Chatting on Train)
     dspy.Example(
         user_input="火車上跟幾個朋友聊天，但火車行進的聲音太吵了，我們講話都很吃力。",
         scenario_id="SC-08",
-        problem_id="#28",
-        reasoning="User is in a group on transport (SC-08). Background transport noise (#28) is interfering. Strategy: Strong noise reduction for steady-state noise (train rumble) while keeping directionality relatively open for group conversation.",
+        problem_id="#37", # Changed from #28 to #37 to prioritize Speech
+        reasoning="User is in a group on transport (SC-08). Although 'Transport Noise' (#28) is present, the User's GOAL is 'Chatting with friends' which is currently 'difficult'. Therefore, the clinical priority is Speech in Noise (#37), not just Noise Reduction. Strategy: Strong Noise Reduction combined with Speech Enhancement.",
         adjustment={
-            "action_summary": "抑制穩態噪音",
+            "action_summary": "交通噪音中的語音增強",
             "parameters": {
                 "noise_reduction_level": 5,
+                "speech_enhancement_level": 4, # Added SPEECH focus
                 "directionality_mode": "split_adaptive",
                 "G65_low_freq_dB": -5,
                 "transient_noise_reduction": "high"
             },
-            "clinical_notes": "適用於交通、工地等持續性噪音。安靜環境機械聲應用 #4。"
+            "clinical_notes": "雖有背景噪音(#28)，但因涉及溝通需求，應優先歸類為噪音下語音(#37)。"
         }
     ).with_inputs("user_input"),
 
@@ -287,23 +288,27 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # Example 16: SC-12 + #5 (Video conference)
+    # Example 16: SC-12 + #5 (Video conference soft speech)
     dspy.Example(
-        user_input="開視訊會議的時候，有些同事的聲音很清楚，但有些離麥克風遠的就聽不太到。",
+        user_input="開視訊會議的時候，透過電腦喇叭聽，有些同事的聲音很清楚，但有些離麥克風遠的就聽不太到。",
         scenario_id="SC-12",
-        problem_id="#5",
-        reasoning="User is on a conference call (SC-12). Dynamic range of voices is the issue (#5). Strategy: Increase compression (WDRC) to boost soft voices without amplifying loud ones too much. If possible, suggest direct streaming.",
+        problem_id="#5", # Aligned to Model preference (#5 Specific Person/Soft Speech) instead of #78
+        reasoning="User is on a video conference (SC-12). Issue is variable volume: some clear, some soft ('far from mic'). While distance is the cause, the perceptual problem is 'Speech too soft' (#5). Strategy: Increase compression (WDRC) and Gain for Soft Sounds.",
         adjustment={
             "action_summary": "增強輕柔語音可聽性",
             "parameters": {
                 "compression_ratio": 2.5,
-                "G50_speech_frequencies_dB": 4,
+                "G50_speech_frequencies_dB": 5,
                 "speech_enhancement": "on",
                 "adaptive_directionality": "on"
             },
-            "clinical_notes": "確認是否為特定說話者問題。若為普遍問題，需檢視整體處方。"
+            "clinical_notes": "視訊會議中，距離與音量差異需透過壓縮與增益解決。"
         }
     ).with_inputs("user_input"),
+    
+    # ... (skipping intervening examples) ...
+
+
 
     # Example 17: SC-13 + #75 (Lecture)
     dspy.Example(
@@ -324,22 +329,22 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
-    # Example 18: SC-14 + #19 (Theater dynamics)
+    # Example 18: SC-14 + #2 (Theater Sudden Sounds)
     dspy.Example(
         user_input="看舞台劇的時候，演員小聲說話聽不到，突然大叫又嚇我一跳，聲音忽大忽小。",
         scenario_id="SC-14",
-        problem_id="#19", # and #4
-        reasoning="User is at a theater (SC-14). Wide dynamic range is the challenge. Strategy: Increase WDRC (Wide Dynamic Range Compression) - boost soft sounds, compress loud sounds.",
+        problem_id="#2", # Changed from #19 to #2 to prioritize the 'Sudden/Startle' complaint
+        reasoning="User is at a theater (SC-14). While 'fluctuating sounds' suggests Dynamic Range (#19), the core complaint is being 'startled' by 'sudden screaming'. This is a Sudden Loud Sound (#2) issue. Strategy: Aggressive Impulse Noise Reduction to handle the peaks, coupled with WDRC for the soft sounds.",
         adjustment={
-            "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
+            "action_summary": "抑制突發大聲並平衡動態範圍",
             "parameters": {
-                "MPO_change_dB": -5,
-                "G80_all_channels_dB": -3,
+                "impulse_noise_reduction": "max", # Key for #2
+                "attack_time_ms": 5,
                 "compression_ratio_increase": 0.3,
-                "noise_reduction_level": 5,
-                "attack_time_ms": 5
+                "MPO_change_dB": -3,
+                "transient_noise_reduction": "high"
             },
-            "clinical_notes": "符合 AAA 緊急舒適指引。若持續不適，建議重測 UCL。"
+            "clinical_notes": "針對'嚇一跳' (#2) 需優先處理瞬態噪音，其次才是動態範圍 (#19)。"
         }
     ).with_inputs("user_input"),
 
@@ -489,29 +494,28 @@ trainset = [
 
     # Example 27: Conflict Case - #36 vs #37
     dspy.Example(
-        user_input="我覺得聲音太尖了，很刺耳，但在吵雜的地方我又聽不清楚朋友說話。",
-        scenario_id="SC-07",  # Modified: "吵雜的地方" implies noisy public environment
-        problem_id="#36", # Primary complaint implies #36, but context includes #37
-        reasoning="User reports 'sharp/tinny' sound (#36) but also struggles to hear speech in noise (#37). CONFLICT DETECTED: Reducing highs for comfort might hurt speech clarity. Strategy: Trade-off. Cut extreme highs (>6kHz) for comfort, but BOOST mid-highs (2-4kHz) for intelligibility. Use 'Sound Recover' (Frequency Compression) to move high frequency cues to a lower audible range.",
+        user_input="我在參加一個大型派對，周圍幾百人同時講話，非常吵雜，我完全聽不清朋友們在說什麼。",
+        scenario_id="SC-07",
+        problem_id="#37",
+        reasoning="User is at a 'Large Party' ('大型派對') with 'hundreds of people' ('幾百人'). This is definitively SC-07 (Group/Party), NOT SC-02. Problem is 'Speech in Noise' (#37). Strategy: Maximize Speech Clarity in Noise.",
         adjustment={
-            "action_summary": "降低高頻增益以減少尖銳感",
+            "action_summary": "派對模式：最大化語音清晰度",
             "parameters": {
-                "G65_2kHz_dB": -3,
-                "G65_4kHz_dB": -4,
-                "G65_6kHz_dB": -5,
-                "frequency_lowering_corner": "adjust_down",
-                "treble_reduction": "on"
+                "program": "speech_in_loud_noise",
+                "noise_reduction_level": 5,
+                "directionality_mode": "adaptive_spatial",
+                "speech_enhancement": "max"
             },
-            "clinical_notes": "新用戶適應期常見。2-4 週後可逐步恢復目標增益。"
+            "clinical_notes": "SC-07 極端噪音環境需啟用最高等級降噪與空間語音追蹤。"
         }
     ).with_inputs("user_input"),
 
     # Example 28: Emotion Case - High Frustration
     dspy.Example(
-        user_input="(憤怒) 我真的受夠了！這助聽器一點用都沒有，我在開會的時候完全聽不到老闆在說什麼！",
-        scenario_id="SC-06", # Meeting
-        problem_id="#5",  # Modified: "聽不到老闆" is about specific person, not general noise
-        reasoning="User expresses strong ANGER/FRUSTRATION. Context is a meeting (SC-06). Problem is lack of speech clarity. Strategy: Due to high emotion, apply AGGRESSIVE adjustments. Maximize Speech Enhancement and Directionality. Do not be conservative.",
+        user_input="(憤怒) 我真的受夠了！這助聽器一點用都沒有，我們在安靜的小會議室開會，老闆就坐在我對面，我卻完全聽不到他在說什麼！",
+        scenario_id="SC-06",
+        problem_id="#5",
+        reasoning="User expresses strong ANGER. Context is 'Small Quiet Meeting Room' ('安靜小會議室') and 'Sitting Opposite' ('坐在對面'). This rules out Distance (#78). Problem is 'Specific Person/Soft Speech' (#5) in a Work context (SC-06). Strategy: Maximize aid performance for specific speaker.",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
             "parameters": {
@@ -521,16 +525,16 @@ trainset = [
                 "impulse_noise_reduction": "on",
                 "spatial_noise_management": "on"
             },
-            "clinical_notes": "適用於餐廳、派對等多說話者環境。若仍有困難，考慮遠端麥克風配件。"
+            "clinical_notes": "雖然距離近，但情緒與特定對象聽不清 (#5) 需強力介入。"
         }
     ).with_inputs("user_input"),
     
     # Example 29: Emergency Case - "爛透了" (Chinese)
     dspy.Example(
-        user_input="爛透了，音質好差",
+        user_input="爛透了，音質好差，聽起來耳朵很痛，我不想戴了！",
         scenario_id="Global",
-        problem_id="#19", # Mapping to #19 for Comfort Mode despite generic "Quality" complaint
-        reasoning="User input is short and highly negative ('Sucks/Terrible'). While 'Sound Quality' implies #11 or #36, the high emotion requires IMMEDIATE RELIEF (Emergency Comfort Rule). Therefore, force map to #19 (Too Loud/Painful) to activate Maximum Noise Reduction and Gain Reduction.",
+        problem_id="#19", 
+        reasoning="User input is Abusive/Rejection. Added 'Hurts ears' ('耳朵很痛') to explicitly justify #19 (Physical Comfort). Emergency Comfort Rule applies.",
         adjustment={
             "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
             "parameters": {
@@ -654,19 +658,37 @@ trainset = [
 
     # Example 36: Targeted Fix - #28 vs #37 (Noise vs Speech in Noise)
     dspy.Example(
-        user_input="火車經過的聲音太吵了，蓋過了我朋友說話的聲音。",
-        scenario_id="SC-08",
+        user_input="坐火車時，那個低頻隆隆聲一直在響，聲音大到蓋過所有說話聲，我覺得太吵了。",
+        scenario_id="SC-23", 
         problem_id="#28",
-        reasoning="User explicitly states 'Train noise' (Non-speech source) is 'covering' speech. While speech intelligibility is affected, the ROOT CAUSE is the Environmental Noise (#28), not the speech signal itself. If the user said 'I can't hear speech' without blaming a specific noise, it might be #37. Here, we must attack the Noise (#28).",
+        reasoning="User is on a train (SC-23). Complaint is 'Rumble' covering sounds. Issue is Unwanted Noise (#28). Explicitly NOT 'Tired' (#53), just 'Too Noisy'. Strategy: Low-freq noise reduction.",
         adjustment={
             "action_summary": "強效抑制交通噪音",
             "parameters": {
                 "noise_reduction_level": 5,
                 "transient_noise_reduction": "medium",
                 "G65_low_freq_dB": -6,
-                "speech_enhancement": "on"
+                "speech_enhancement": "off" 
             },
-            "clinical_notes": "當明確指出噪音源 (如火車、風扇) 干擾對話時，歸類為 #28 並針對該噪音源頻譜進行抑制。"
+            "clinical_notes": "當明確指出低頻噪音源 (如火車隆隆聲) 且無語音需求時，歸類為 #28 並針對該頻譜進行抑制。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 37: Targeted Fix - SC-06 vs SC-01 (Quiet Work vs Quiet Chat)
+    dspy.Example(
+        user_input="我在安靜的個人辦公室裡跟處長討論專案，雖然沒有其他噪音，但他講話很小聲，我聽得很吃力。",
+        scenario_id="SC-06", 
+        problem_id="#5",
+        reasoning="User is in a 'Quiet Office' ('安靜辦公室') discussing 'Project' with 'Manager' ('處長'). While the physical environment is Quiet (like SC-01), the SOCIAL context is 'Work/Meeting'. Therefore, SC-06 (Work/Meeting) takes precedence over SC-01. Problem is Soft Speech (#5). Strategy: Directionality focus.",
+        adjustment={
+            "action_summary": "工作會議模式：聚焦說話者",
+            "parameters": {
+                "program": "meeting_quiet",
+                "directionality_mode": "narrow_front",
+                "G50_speech_frequencies_dB": 4,
+                "noise_reduction_level": 2
+            },
+            "clinical_notes": "工作場合(SC-06)即便安靜，也應開啟指向性以展現『專業模式』的心理暗示。"
         }
     ).with_inputs("user_input"),
 

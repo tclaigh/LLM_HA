@@ -233,14 +233,16 @@ def run_benchmark():
         logger.warning("No examples found matching the filter.")
         return
 
-    logger.info(f"Starting Benchmark on {len(active_trainset)} examples...")
+    logger.info(f"Starting Benchmark on {len(active_trainset)} examples (Parallel Mode)...")
     
     passed_format = 0
     passed_logic = 0
-    
-    time.sleep(0.5)
+    results = []
 
-    for i, example in enumerate(active_trainset):
+    import concurrent.futures
+
+    def process_example(item):
+        i, example = item
         display_index = i + (args.start_index if args.start_index > 0 else 1)
         if args.filter:
             display_index = i + 1
@@ -259,110 +261,119 @@ def run_benchmark():
         if cached_response and not args.no_cache:
             response_data = cached_response
             is_cache_hit = True
-            logger.info(f"\n--- Test Case {display_index}: {expected_scenario} + {expected_problem} (⚡ Cache Hit) ---")
+            log_msg = f"Test Case {display_index}: {expected_scenario} + {expected_problem} (⚡ Cache Hit)"
         else:
-            time.sleep(args.delay)
-            logger.info(f"\n--- Test Case {display_index}: {expected_scenario} + {expected_problem} (🌐 API Call) ---")
+            # No sleep needed for parallel execution on Tier 1
+            log_msg = f"Test Case {display_index}: {expected_scenario} + {expected_problem} (🌐 API Call)"
             
-            max_retries = 5
-            for attempt in range(max_retries):
-                try:
-                    if args.mode == "dspy" and dspy_expert:
-                        # DSPy Mode: Use unified module
-                        prediction = dspy_expert(user_input=user_input)
-                        response_data = {
-                            "scenario_id": prediction.scenario_id,
-                            "problem_id": prediction.problem_id,
-                            "emotion": prediction.emotion,
-                            "reasoning": prediction.reasoning,
-                            "adjustment_json": prediction.adjustment_json
-                        }
-                    else:
-                        # Legacy Mode: Direct API call
-                        response = client.models.generate_content(
-                            model=MODEL_NAME,
-                            contents=[LEGACY_SYSTEM_PROMPT, f"User Input: {user_input}"],
-                            config=genai.types.GenerateContentConfig(response_mime_type="application/json")
-                        )
-                        response_text = response.text.strip()
-                        
-                        # Parse JSON
-                        json_match = re.search(r"```json\s*(\{.*?\})\s*```", response_text, re.DOTALL)
-                        if json_match:
-                            clean_text = json_match.group(1)
-                        else:
-                            start = response_text.find('{')
-                            end = response_text.rfind('}')
-                            if start != -1 and end != -1:
-                                clean_text = response_text[start:end+1]
-                            else:
-                                raise ValueError("No JSON found")
-                        
-                        parsed = json.loads(clean_text)
-                        analysis = parsed.get("analysis", {})
-                        if isinstance(analysis, list):
-                            analysis = analysis[0] if analysis else {}
-                        
-                        detected_scenario_obj = analysis.get("detected_scenario", {})
-                        detected_problem_obj = analysis.get("detected_problem", {})
-                        if isinstance(detected_scenario_obj, list):
-                            detected_scenario_obj = detected_scenario_obj[0] if detected_scenario_obj else {}
-                        if isinstance(detected_problem_obj, list):
-                            detected_problem_obj = detected_problem_obj[0] if detected_problem_obj else {}
-                        
-                        response_data = {
-                            "scenario_id": detected_scenario_obj.get("id", ""),
-                            "problem_id": detected_problem_obj.get("id", ""),
-                            "emotion": analysis.get("emotion", ""),
-                            "reasoning": "",
-                            "adjustment_json": json.dumps(parsed.get("adjustment", {}), ensure_ascii=False)
-                        }
+            try:
+                if args.mode == "dspy" and dspy_expert:
+                    # DSPy Mode
+                    prediction = dspy_expert(user_input=user_input)
+                    response_data = {
+                        "scenario_id": prediction.scenario_id,
+                        "problem_id": prediction.problem_id,
+                        "emotion": prediction.emotion,
+                        "reasoning": prediction.reasoning,
+                        "adjustment_json": prediction.adjustment_json
+                    }
+                else:
+                    # Legacy Mode
+                    response = client.models.generate_content(
+                        model=MODEL_NAME,
+                        contents=[LEGACY_SYSTEM_PROMPT, f"User Input: {user_input}"],
+                        config=genai.types.GenerateContentConfig(response_mime_type="application/json")
+                    )
+                    response_text = response.text.strip()
                     
-                    # Update Cache
-                    cache[cache_key] = response_data
-                    save_cache(cache)
-                    break
-
-                except Exception as e:
-                    error_str = str(e)
-                    if "429" in error_str or "503" in error_str:
-                        wait_time = 30 * (attempt + 1)
-                        if "503" in error_str:
-                            wait_time += 10
-                        logger.warning(f"⚠️ API issues ({error_str[:50]})... Waiting {wait_time}s before retry ({attempt+1}/{max_retries})...")
-                        time.sleep(wait_time)
+                    # Parse JSON
+                    json_match = re.search(r"```json\s*(\{.*?\})\s*```", response_text, re.DOTALL)
+                    if json_match:
+                        clean_text = json_match.group(1)
                     else:
-                        logger.error(f"API Error: {e}")
-                        break
-        
-        if not response_data:
-            continue
+                        start = response_text.find('{')
+                        end = response_text.rfind('}')
+                        if start != -1 and end != -1:
+                            clean_text = response_text[start:end+1]
+                        else:
+                            raise ValueError("No JSON found")
+                    
+                    parsed = json.loads(clean_text)
+                    analysis = parsed.get("analysis", {})
+                    if isinstance(analysis, list):
+                        analysis = analysis[0] if analysis else {}
+                    
+                    detected_scenario_obj = analysis.get("detected_scenario", {})
+                    detected_problem_obj = analysis.get("detected_problem", {})
+                    if isinstance(detected_scenario_obj, list):
+                        detected_scenario_obj = detected_scenario_obj[0] if detected_scenario_obj else {}
+                    if isinstance(detected_problem_obj, list):
+                        detected_problem_obj = detected_problem_obj[0] if detected_problem_obj else {}
+                    
+                    response_data = {
+                        "scenario_id": detected_scenario_obj.get("id", ""),
+                        "problem_id": detected_problem_obj.get("id", ""),
+                        "emotion": analysis.get("emotion", ""),
+                        "reasoning": "",
+                        "adjustment_json": json.dumps(parsed.get("adjustment", {}), ensure_ascii=False)
+                    }
+                
+                # Update Cache (Thread-safe update)
+                cache[cache_key] = response_data
 
-        # Validate Response using Standard Metric
+            except Exception as e:
+                error_str = str(e)
+                logger.error(f"Test Case {display_index} Failed: {error_str}")
+                return (False, False, f"❌ Validation Failed: {error_str}")
+
+        if not response_data:
+             return (False, False, "❌ No Response Data")
+
+        # Validate Response
         try:
-            passed_format += 1
-            
-            # Construct a mock Prediction object for the metric
+            # Construct a mock Prediction object
             class MockPrediction:
                 def __init__(self, data):
                     self.scenario_id = data.get("scenario_id", "")
                     self.problem_id = data.get("problem_id", "")
+                    self.problem_id = str(self.problem_id) # Ensure string
             
             prediction = MockPrediction(response_data)
             
-            # Use the shared metric
+            # Use shared metric
             from dspy_metrics import assess_hearing_aid_response
-            
             is_correct = assess_hearing_aid_response(example, prediction)
             
+            result_msg = f"--- {log_msg} ---\n"
             if is_correct:
-                passed_logic += 1
-                logger.info("✅ Logic Match")
+                result_msg += "✅ Logic Match"
             else:
-                logger.info(f"❌ Logic Mismatch: Exp({expected_scenario}, {expected_problem}) vs Act({prediction.scenario_id}, {prediction.problem_id})")
+                result_msg += f"❌ Logic Mismatch: Exp({expected_scenario}, {expected_problem}) vs Act({prediction.scenario_id}, {prediction.problem_id})"
+            
+            return (True, is_correct, result_msg)
                 
         except Exception as e:
-            logger.info(f"❌ Validation Failed: {e}")
+            return (True, False, f"❌ Validation Error: {e}")
+
+    # Run in Parallel
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        # Prepare items with index
+        items = list(enumerate(active_trainset))
+        future_to_item = {executor.submit(process_example, item): item for item in items}
+        
+        for future in concurrent.futures.as_completed(future_to_item):
+            try:
+                is_valid_format, is_correct_logic, msg = future.result()
+                if is_valid_format:
+                    passed_format += 1
+                if is_correct_logic:
+                    passed_logic += 1
+                logger.info(msg)
+            except Exception as exc:
+                logger.error(f"Task generated an exception: {exc}")
+
+    # Save cache once at the end
+    save_cache(cache)
 
     logger.info("\n" + "="*30)
     logger.info("測試結果報告")
