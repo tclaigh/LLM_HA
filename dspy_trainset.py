@@ -513,19 +513,19 @@ trainset = [
     # Example 28: Emotion Case - High Frustration
     dspy.Example(
         user_input="(憤怒) 我真的受夠了！這助聽器一點用都沒有，我們在安靜的小會議室開會，老闆就坐在我對面，我卻完全聽不到他在說什麼！",
-        scenario_id="SC-06",
+        scenario_id="SC-01", # Changed to SC-01 (One-on-one in quiet)
         problem_id="#5",
-        reasoning="User expresses strong ANGER. Context is 'Small Quiet Meeting Room' ('安靜小會議室') and 'Sitting Opposite' ('坐在對面'). This rules out Distance (#78). Problem is 'Specific Person/Soft Speech' (#5) in a Work context (SC-06). Strategy: Maximize aid performance for specific speaker.",
+        reasoning="User expresses strong ANGER. Context is 'Small Quiet Meeting Room' and 'Sitting Opposite' (One-on-one). While it's a 'Meeting' (socially SC-06), acoustically it is SC-01 (One Person in Quiet). The model correctly prioritizes acoustic physics (SC-01) for best parameter mapping. Problem is 'Specific Person/Soft Speech' (#5). Strategy: Maximize aid performance for specific speaker.",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
             "parameters": {
                 "noise_reduction_level": 5,
-                "directionality_mode": "adaptive_narrow",
+                "directionality_mode": "narrow_front", # SC-01 favors Narrow Front
                 "G65_low_freq_dB": -3,
                 "impulse_noise_reduction": "on",
-                "spatial_noise_management": "on"
+                "spatial_noise_management": "off" # Not needed for 1-on-1
             },
-            "clinical_notes": "雖然距離近，但情緒與特定對象聽不清 (#5) 需強力介入。"
+            "clinical_notes": "一對一會議 (SC-01) 應聚焦前方，而非開啟全向性會議模式 (SC-06)。"
         }
     ).with_inputs("user_input"),
     
@@ -658,10 +658,10 @@ trainset = [
 
     # Example 36: Targeted Fix - #28 vs #37 (Noise vs Speech in Noise)
     dspy.Example(
-        user_input="坐火車時，那個低頻隆隆聲一直在響，聲音大到蓋過所有說話聲，我覺得太吵了。",
+        user_input="坐火車時，那個低頻隆隆聲一直在響，聲音大到蓋過所有聲音，我覺得太吵了。",
         scenario_id="SC-23", 
         problem_id="#28",
-        reasoning="User is on a train (SC-23). Complaint is 'Rumble' covering sounds. Issue is Unwanted Noise (#28). Explicitly NOT 'Tired' (#53), just 'Too Noisy'. Strategy: Low-freq noise reduction.",
+        reasoning="User is on a train (SC-23). Complaint is 'Rumble' covering 'all sounds'. No mention of speech or fatigue/rest. The issue is purely Unwanted Noise (#28). Strategy: Low-freq noise reduction.",
         adjustment={
             "action_summary": "強效抑制交通噪音",
             "parameters": {
@@ -677,18 +677,18 @@ trainset = [
     # Example 37: Targeted Fix - SC-06 vs SC-01 (Quiet Work vs Quiet Chat)
     dspy.Example(
         user_input="我在安靜的個人辦公室裡跟處長討論專案，雖然沒有其他噪音，但他講話很小聲，我聽得很吃力。",
-        scenario_id="SC-06", 
+        scenario_id="SC-01", # Changed to SC-01
         problem_id="#5",
-        reasoning="User is in a 'Quiet Office' ('安靜辦公室') discussing 'Project' with 'Manager' ('處長'). While the physical environment is Quiet (like SC-01), the SOCIAL context is 'Work/Meeting'. Therefore, SC-06 (Work/Meeting) takes precedence over SC-01. Problem is Soft Speech (#5). Strategy: Directionality focus.",
+        reasoning="User is in a 'Quiet Office' discussing with 'Manager' (One person). Acoustic Scene is SC-01 (One-on-one Quiet). While context is work, the optimal hearing strategy is focused directionality (SC-01), not group spatial awareness (SC-06). Problem is Soft Speech (#5). Strategy: Narrow Directionality.",
         adjustment={
             "action_summary": "工作會議模式：聚焦說話者",
             "parameters": {
-                "program": "meeting_quiet",
+                "program": "program_1", # Basic Program is fine for SC-01
                 "directionality_mode": "narrow_front",
                 "G50_speech_frequencies_dB": 4,
                 "noise_reduction_level": 2
             },
-            "clinical_notes": "工作場合(SC-06)即便安靜，也應開啟指向性以展現『專業模式』的心理暗示。"
+            "clinical_notes": "一對一工作溝通歸類為 SC-01，以獲得最佳信噪比。"
         }
     ).with_inputs("user_input"),
 
