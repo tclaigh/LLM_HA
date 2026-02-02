@@ -47,7 +47,33 @@ class Example:
 mock_dspy.Example = Example
 sys.modules["dspy"] = mock_dspy
 
-from dspy_trainset import trainset
+# Load trainset or testset based on command line argument
+import argparse
+temp_parser = argparse.ArgumentParser(add_help=False)
+temp_parser.add_argument("--testset", type=str, default=None, help="Path to external test set file")
+temp_args, _ = temp_parser.parse_known_args()
+
+if temp_args.testset:
+    # Load external test set
+    testset_path = Path(temp_args.testset)
+    if not testset_path.is_absolute():
+        testset_path = PROJECT_ROOT / testset_path
+    
+    if not testset_path.exists():
+        logger.error(f"Test set file not found: {testset_path}")
+        exit(1)
+    
+    # Import the test set dynamically
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("testset_module", testset_path)
+    testset_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(testset_module)
+    trainset = testset_module.testset
+    logger.info(f"Loaded external test set from {testset_path} ({len(trainset)} examples)")
+else:
+    # Load default trainset
+    from dspy_trainset import trainset
+    logger.info(f"Loaded default trainset ({len(trainset)} examples)")
 
 # Load Environment Variables from subfolder
 dotenv_path = PROJECT_ROOT / "voice_to_json_app" / ".env"
@@ -197,6 +223,8 @@ def run_benchmark():
     parser.add_argument("--start-index", type=int, default=0, help="Start from specific example index (1-based)")
     parser.add_argument("--mode", type=str, choices=["dspy", "legacy"], default="dspy",
                         help="Benchmark mode: 'dspy' (use unified module) or 'legacy' (direct API)")
+    parser.add_argument("--testset", type=str, default=None,
+                        help="Path to external test set file (e.g., dspy_testset.py)")
     args = parser.parse_args()
 
     # Initialize based on mode
