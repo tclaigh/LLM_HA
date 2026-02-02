@@ -2,6 +2,11 @@
 import os
 import json
 import re
+import warnings
+
+# Suppress benign Pydantic serialization warnings from LiteLLM/DSPy
+warnings.filterwarnings("ignore", message=".*PydanticSerializationUnexpectedValue.*")
+
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
@@ -352,8 +357,50 @@ async def upload_audio(file: UploadFile = File(...)):
         audio_content = await file.read()
         logger.info(f"Received audio upload: {len(audio_content)} bytes")
 
-        # Generate content with audio and text prompt (Using 2.5 Flash)
-        logger.info("Sending request to Gemini API...")
+        # === DSPy Mode (Unified Pipeline) ===
+        if USE_DSPY:
+            logger.info("Using DSPy Mode for Audio: Step 1 - Transcribing Audio (STT)...")
+            try:
+                # Step 1: STT (Speech to Text) uses Gemini Multimodal capabilities
+                stt_response = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=[
+                        "Please transcribe the following audio file into text verbatim. Output ONLY the transcribed text, no other commentary. If the audio is in Chinese, transcribe in Traditional Chinese.",
+                        genai.types.Content(
+                            parts=[
+                                genai.types.Part.from_bytes(
+                                    data=audio_content, 
+                                    mime_type=file.content_type or "audio/webm"
+                                )
+                            ]
+                        )
+                    ]
+                )
+                transcript = stt_response.text.strip()
+                logger.info(f"Transcript generated: {transcript}")
+
+                # Step 2: DSPy Expert Analysis
+                logger.info("Using DSPy Expert Module for analysis...")
+                expert = get_dspy_expert()
+                prediction = expert(user_input=transcript)
+                
+                # Step 3: Format Response
+                result_json = expert.to_api_response(prediction)
+                # Ensure transcript matches the STT output
+                result_json["analysis"]["transcript"] = transcript
+                
+                logger.info("Successfully processed audio via STT + DSPy.")
+                return result_json
+
+            except Exception as stt_error:
+                logger.error(f"DSPy Pipeline failed during audio processing: {stt_error}")
+                # Optional: Fallback to legacy mode or raise error? 
+                # For consistency, we'll let it fall through to legacy if STT fails, 
+                # but logging the error is crucial.
+                logger.warning("Falling back to Legacy Multimodal Mode...")
+
+        # === Legacy API Mode (Direct Audio Analysis) ===
+        logger.info("Sending request to Gemini API (Legacy Multimodal)...")
         
         # New SDK usage
         response = client.models.generate_content(
