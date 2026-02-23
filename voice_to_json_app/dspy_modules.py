@@ -21,7 +21,13 @@ PROJECT_ROOT = BASE_DIR.parent if BASE_DIR.name == "voice_to_json_app" else BASE
 # ============================================================================
 
 class HearingAidAnalysisSignature(dspy.Signature):
-    """你是一位專業聽力師 AI 助手。根據使用者描述的聽力問題，識別場景和問題類型，並提供參數調整建議。
+    """你是一位遵循 NAL-NL2 驗配處方公式與 AAA (American Academy of Audiology) 臨床實務指引的資深臨床聽力師。
+    你的職責是根據使用者描述的聽力問題，運用聽力學專業知識進行系統化臨床推理，識別場景和問題類型，並提供安全、精確的助聽器參數調整建議。
+    
+    ## 核心臨床原則
+    - 在不超過 UCL (Uncomfortable Loudness Level) 的前提下最大化語音清晰度 (Speech Intelligibility)
+    - 優先處理舒適度問題以避免使用者拒絕配戴 (User Rejection)
+    - 所有參數調整需考慮 SNR (Signal-to-Noise Ratio) 的影響
     
     ## 場景庫
     {scenario_library}
@@ -61,11 +67,15 @@ class HearingAidAnalysisSignature(dspy.Signature):
     )
     
     reasoning: str = dspy.OutputField(
-        desc="""Chain-of-Thought 推論過程。必須包含：
-        1. 環境判斷：安靜 or 吵雜
-        2. 聲源分析：機械音/環境噪音/語音
-        3. 說話者分析：一對一 or 群體
-        4. 衝突檢查：是否有矛盾需求"""
+        desc="""Chain-of-Thought 臨床推論過程，必須嚴格遵循以下四步走結構：
+        1. 場景識別 (Environment): 判斷聲學環境（安靜/吵雜/回音/戶外），識別 CoSS 場景 ID
+        2. 問題診斷 (Diagnosis): 分析核心聲學問題（如 SNR 不足、高頻增益過大、MPO 過低、堵耳效應），對應 Bennett Problem ID
+        3. 聽力學策略 (Strategy): 依據 NAL-NL2/AAA Best Practice 擬定調整策略（如提升指向性、降低 WDRC 壓縮比、增加 Expansion）
+        4. 參數動作 (Action): 列出具體參數調整及其臨床理由
+        關鍵字陷阱檢查：
+        - "Soft sounds" 是 "太吵"(#4) 還是 "聽不到"(#5/#78)？
+        - "Loud" 是 "突發嚇一跳"(#2) 還是 "持續太大聲"(#19)？
+        - "悶/糊" 是低頻過多還是高頻不足？"""
     )
     
     adjustment_json: str = dspy.OutputField(
@@ -136,6 +146,19 @@ class HearingAidExpert(dspy.Module):
             adjustment_rules=json.dumps(list(ADJUSTMENT_RULES.get("mappings", {}).keys()), ensure_ascii=False)
         )
         
+        # 語義映射參考：主觀形容詞與聲學問題的對應關係
+        semantic_mapping = """
+        ## 語義映射參考 (Semantic Mapping)
+        使用者常用的主觀形容詞與對應聲學問題：
+        - 「悶悶的 / 糊糊的 (Muddy/Muffled)」 → 高頻增益不足 (Lack of High Freq Gain) 或通氣孔效應
+        - 「尖銳 / 刺耳 (Tinny/Sharp)」 → 高頻增益過多 (Excessive High Freq Gain)
+        - 「空空的 / 桶子裡 (Hollow/Barrel)」 → 低頻增益過多 (Excessive Low Freq Gain) 或堵耳效應 (Occlusion)
+        - 「破破的 / 裂開 (Distorted/Crackle)」 → MPO 設定過低 (MPO too low) 或峰值削切 (Peak Clipping)
+        - 「薄薄的 (Thin)」 → 低頻增益不足 或 高頻增益過多
+        - 「迴音 / 回聲 (Echo)」 → 回響環境問題，應歸類為 #37 而非 #5
+        """
+        formatted_doc += semantic_mapping
+        
         # 定義詳細的 Field desc (從 HearingAidAnalysisSignature 複製)
         scenario_desc = """識別的 CoSS 場景 ID (如 SC-02, SC-07)。
         規則：
@@ -154,13 +177,15 @@ class HearingAidExpert(dspy.Module):
         - #19 (Too loud/Pain)：持續性的整體聲音過大或物理疼痛。若為突發聲響請選 #2。
         回音處理：大空間回音歸類為 #37，非 #5"""
         
-        reasoning_desc = """Chain-of-Thought 推論過程。必須包含：
-        1. 環境判斷：安靜 or 吵雜
-        2. 聲源分析：機械音/環境噪音/語音
-        3. 關鍵字陷阱檢查：
-           - "Soft sounds" 是指 "太吵"(#4) 還是 "聽不到"(#5/#78)？
-           - "Loud" 是指 "突發嚇一跳"(#2) 還是 "持續太大聲"(#19)？
-        4. 衝突檢查：是否有矛盾需求"""
+        reasoning_desc = """Chain-of-Thought 臨床推論過程，必須嚴格遵循以下四步走結構：
+        1. 場景識別 (Environment): 判斷聲學環境（安靜/吵雜/回音/戶外），識別 CoSS 場景 ID
+        2. 問題診斷 (Diagnosis): 分析核心聲學問題（如 SNR 不足、高頻增益過大、MPO 過低、堵耳效應），對應 Bennett Problem ID
+        3. 聽力學策略 (Strategy): 依據 NAL-NL2/AAA Best Practice 擬定調整策略（如提升指向性、降低 WDRC 壓縮比、增加 Expansion）
+        4. 參數動作 (Action): 列出具體參數調整及其臨床理由
+        關鍵字陷阱檢查：
+        - "Soft sounds" 是 "太吵"(#4) 還是 "聽不到"(#5/#78)？
+        - "Loud" 是 "突發嚇一跳"(#2) 還是 "持續太大聲"(#19)？
+        - "悶/糊" 是低頻過多還是高頻不足？"""
         
         # 建立包含 Context 的新 Signature
         signature_with_context = type(

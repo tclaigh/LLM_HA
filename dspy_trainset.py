@@ -9,7 +9,10 @@ trainset = [
         user_input="這餐廳太吵了，我完全聽不清楚對面朋友在說什麼，背景的盤子聲也很刺耳。",
         scenario_id="SC-02",
         problem_id="#37",
-        reasoning="User is in a noisy restaurant (SC-02) and struggling with speech intelligibility due to background noise (#37). 'Clinking plates' suggests high-frequency transient noise (#28). Strategy: Maximize Noise Reduction, Narrow Directionality to focus on front speaker, and enable Impulse Noise Reduction.",
+        reasoning="""1. 場景識別 (Environment): 餐廳環境，多重噪音源（人聲、餐具碰撞），歸類為 SC-02（吵雜環境一對一對話）。
+2. 問題診斷 (Diagnosis): 背景噪音遮蔽語音，SNR 嚴重不足，導致語音清晰度下降。盤子碰撞聲屬於瞬態高頻噪音。對應 Bennett #37 (Speech in Noise)。
+3. 聽力學策略 (Strategy): 依據 AAA Best Practice，需最大化 SNR：啟用窄波束方向性 (Narrow Beamforming) 聚焦前方說話者、提升降噪等級、啟用脈衝噪音抑制處理餐具瞬態噪音。
+4. 參數動作 (Action): NR=5, Directionality=adaptive_narrow, 低頻增益 -3dB 以減少環境噪音遮蔽，啟用 Impulse NR。""",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
             "parameters": {
@@ -27,7 +30,10 @@ trainset = [
         user_input="我在開車，後座的老婆跟我說話我都聽不到，引擎聲也很煩。",
         scenario_id="SC-03",
         problem_id="#51",
-        reasoning="User is driving (SC-03) and cannot hear speech from behind (#51). Engine noise is low-frequency rumble. Strategy: Since the user needs to hear from behind/side while facing forward, 'Reverse Cardioid' or 'Omni' might be needed, but safety first. Usually, 'Car Mode' programs switch to specific patterns. We will reduce low-freq gain for engine noise.",
+        reasoning="""1. 場景識別 (Environment): 車內環境 (SC-03)，持續性低頻引擎噪音，說話者位於後方。
+2. 問題診斷 (Diagnosis): 引擎低頻隆隆聲降低 SNR，且語音來源在使用者後方，標準前方指向性會遮蔽後座語音。對應 Bennett #51 (Transport Speech)。
+3. 聽力學策略 (Strategy): 需平衡安全性與溝通需求。切換至全向性 (Omnidirectional) 或專用車內程式以接收後方語音，同時針對低頻引擎噪音進行頻譜抑制。
+4. 參數動作 (Action): Directionality=omni, 低頻增益 -5dB 抑制引擎噪音, NR=3, 啟用語音增強。""",
         adjustment={
             "action_summary": "降低引擎噪音，擴展拾音範圍以接收後方語音",
             "parameters": {
@@ -46,7 +52,10 @@ trainset = [
         user_input="我在外面走路講電話，風聲大到我頭很痛，根本聽不到對方聲音。",
         scenario_id="SC-11",
         problem_id="#76",
-        reasoning="User is outdoors on a phone call (SC-11) experiencing heavy wind noise (#76) causing physical discomfort/headache (#53). Strategy: Maximize Wind Block features. If streaming, ensure 'Phone Program' is active and mix is biased towards phone audio.",
+        reasoning="""1. 場景識別 (Environment): 戶外行走環境 (SC-11)，強風噪音，同時進行電話通話。
+2. 問題診斷 (Diagnosis): 風噪主要集中在低頻段 (<500Hz)，嚴重影響麥克風拾音品質，甚至造成使用者頭痛 (Physical Discomfort)。對應 Bennett #76 (Wind Noise)。
+3. 聽力學策略 (Strategy): 最大化風噪抑制功能 (Wind Block/Guard)，降低低頻增益。若使用串流通話，確保 Phone Program 偏重電話音訊混音比例。
+4. 參數動作 (Action): Wind NR=max, 低頻增益 -4dB, Mic Mode=wind_guard, NR=4。""",
         adjustment={
             "action_summary": "最大化風噪阻擋並優先電話音訊",
             "parameters": {
@@ -64,7 +73,10 @@ trainset = [
         user_input="我在聽演唱會，聲音聽起來破破的，而且大聲到我不舒服。",
         scenario_id="SC-15",
         problem_id="#11",
-        reasoning="User is at a live concert (SC-15). 'Broken/distorted' sound (#11) indicates input clipping or aggressive compression. 'Too loud' (#53) suggests MPO (Maximum Power Output) or overall gain is too high. Strategy: Switch to 'Music Program' (linear processing, minimal compression), reduce overall gain, but ensure MPO isn't causing the distortion (or increase MPO headroom if device allows).",
+        reasoning="""1. 場景識別 (Environment): 現場演唱會 (SC-15)，高音壓、寬動態範圍的音樂環境。
+2. 問題診斷 (Diagnosis): 「破破的」指輸入信號超過助聽器處理上限，產生峰值削切 (Peak Clipping) 或過度壓縮失真。「大聲到不舒服」顯示 MPO 或整體增益設定過高。對應 Bennett #11 (Distortion)。
+3. 聽力學策略 (Strategy): 切換音樂程式 (Music Program)，使用線性處理 (Linear Processing, CR≈1.0) 以保留音樂動態。關閉降噪、回授抑制與頻率壓縮等會破壞音樂信號的自動功能。
+4. 參數動作 (Action): Program=music, CR=1.0, Feedback Cancel=1(最低), 整體增益 -2dB, 關閉 Freq Lowering 與 NR。""",
         adjustment={
             "action_summary": "切換音樂模式以減少失真並降低音量",
             "parameters": {
@@ -84,7 +96,10 @@ trainset = [
         user_input="我在家裡看書，但時鐘的滴答聲和冰箱的嗡嗡聲大到讓我無法專心。",
         scenario_id="SC-22",
         problem_id="#4",
-        reasoning="User is in a quiet environment (SC-22) but soft sounds are annoying (#4). This indicates the 'Expansion' (squelch) setting is too weak or low-level gain is too high. Strategy: Increase Expansion to suppress very soft sounds below the speech floor.",
+        reasoning="""1. 場景識別 (Environment): 安靜居家環境 (SC-22)，無顯著噪音源，使用者在閱讀。
+2. 問題診斷 (Diagnosis): 時鐘滴答聲、冰箱嗡嗡聲為微弱持續性機械音，正常人通常不會注意。使用者抱怨「大到無法專心」，說明低音量增益 (G50) 或 Expansion 設定不當，導致這些微弱聲音被過度放大。對應 Bennett #4 (Soft Sounds Too Loud)。關鍵字陷阱：這裡的「大到」≠ #19 (整體太大聲)，而是安靜環境中微弱音被放大。
+3. 聽力學策略 (Strategy): 增加 Expansion Threshold 與 Expansion Ratio，讓助聽器抑制低於語音層級的微弱聲音。同時降低 G50 (低音量增益) 以減少安靜環境中的過度放大。
+4. 參數動作 (Action): Expansion Threshold=45dB, Expansion Ratio=2.0, G50 全頻 -3dB, 低頻增益 -2dB。""",
         adjustment={
             "action_summary": "抑制輕柔背景音",
             "parameters": {
@@ -102,7 +117,10 @@ trainset = [
         user_input="我孫女聲音比較尖，戴助聽器聽起來很刺耳，像金屬聲。",
         scenario_id="SC-04",
         problem_id="#36",
-        reasoning="User is talking to a child (SC-04). High-pitched voices sounding 'tinny' or 'sharp' (#36) usually means excessive high-frequency gain. Strategy: Apply a 'High Cut' or reduce gain at 3kHz-6kHz.",
+        reasoning="""1. 場景識別 (Environment): 使用者與孫女對話，屬於與兒童互動情境，歸類為 SC-04（與兒童對話）。
+2. 問題診斷 (Diagnosis): 「尖 / 刺耳 / 金屬聲」是典型的高頻增益過大 (Excessive High Freq Gain) 症狀。兒童聲音基頻較高（250-400Hz），諧波能量集中於 2kHz-6kHz，過度放大導致 Tinny/Sharp 感。對應 Bennett #36 (Sound Quality)。
+3. 聽力學策略 (Strategy): 降低 2kHz-6kHz 頻段增益，考慮啟用頻率壓縮 (Frequency Lowering) 以保留高頻語音線索但避免刺耳。新用戶可能需要 2-4 週的適應期。
+4. 參數動作 (Action): G65 2kHz -3dB, 4kHz -4dB, 6kHz -5dB，啟用 Treble Reduction。""",
         adjustment={
             "action_summary": "降低高頻增益以減少尖銳感",
             "parameters": {
@@ -121,7 +139,10 @@ trainset = [
         user_input="我在家接電話，雖然很安靜，但我還是聽不太清楚對方的聲音。",
         scenario_id="SC-10",
         problem_id="#10",
-        reasoning="User is on the phone in quiet (SC-10) but struggling (#10). Could be bandwidth limitations or lack of coupling. Strategy: If available, suggest using Telecoil or Bluetooth streaming. If acoustic, increase gain in speech frequencies (1k-3k) specifically for the phone program.",
+        reasoning="""1. 場景識別 (Environment): 使用者在家中安靜環境接電話，歸類為 SC-10（安靜環境中的電話通話）。
+2. 問題診斷 (Diagnosis): 安靜環境中電話仍聽不清楚，可能是電話頻寬限制（300Hz-3.4kHz）或聲耦合 (Acoustic Coupling) 效率不佳。對應 Bennett #10 (Telephone Quality)。需排除 Feedback 問題。
+3. 聽力學策略 (Strategy): 優先建議使用 Telecoil 或 Bluetooth 串流繞過聲耦合問題。若僅能使用聲學模式，需提升語音頻率增益 (1kHz-3kHz) 並啟用電話偵測程式。
+4. 參數動作 (Action): 啟用 Phone 程式，G65 1kHz +2dB, 2kHz +3dB，NR=2，開啟聲學電話偵測。""",
         adjustment={
             "action_summary": "優化電話語音頻率",
             "parameters": {
@@ -142,7 +163,10 @@ trainset = [
         user_input="我一開吸塵器，那個聲音大到我受不了，必須把助聽器拿下來。",
         scenario_id="SC-20",
         problem_id="#19",
-        reasoning="User is monitoring loud machinery (SC-20). The sound is physically intolerant (#19). Strategy: This requires 'Transient Noise Reduction' or simply lowering the MPO/Gain for loud inputs. A 'Comfort' program is suitable here.",
+        reasoning="""1. 場景識別 (Environment): 使用者在使用吸塵器，屬於高音壓家電噪音環境，歸類為 SC-20（嘈雜/大聲環境）。
+2. 問題診斷 (Diagnosis): 吸塵器噪音導致「受不了 / 必須拿下助聽器」，屬於持續性大音量造成的物理不適。對應 Bennett #19 (Sounds Too Loud / Painful)。關鍵字陷阱：這是持續性大聲 (#19)，非突發嚇一跳 (#2)。
+3. 聽力學策略 (Strategy): 依據 AAA 緊急舒適指引，需降低 MPO 確保不超過 UCL，同時增加壓縮比讓大音量輸入被有效壓縮。加速 Attack Time 使壓縮器更快響應。
+4. 參數動作 (Action): MPO -5dB, G80 全頻 -3dB, CR 增加 0.3, NR=5, Attack Time=5ms。""",
         adjustment={
             "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
             "parameters": {
@@ -161,7 +185,10 @@ trainset = [
         user_input="在家跟太太聊天時，總覺得左耳聽得比右耳清楚，兩邊聲音不太平衡。",
         scenario_id="SC-01",
         problem_id="#26",
-        reasoning="User is in a quiet environment (SC-01) but experiencing an imbalance between ears (#26). Strategy: This is a fitting issue or gain mismatch. We can try to balance the loudness by increasing gain on the quieter side (Right ear implied) or verifying the prescription.",
+        reasoning="""1. 場景識別 (Environment): 使用者在家與太太聊天，安靜環境一對一對話，歸類為 SC-01。
+2. 問題診斷 (Diagnosis): 「左耳比右耳清楚 / 不平衡」是典型的雙耳增益不匹配 (Binaural Gain Mismatch) 問題。可能原因：處方增益不均、耳模密封度差異、或聽力不對稱未正確補償。對應 Bennett #26 (Binaural Balance)。
+3. 聽力學策略 (Strategy): 需進行雙耳響度平衡測試 (Binaural Loudness Balancing)。軟體層面可先嘗試增加較弱側（右耳）的增益。確認 Binaural Sync 功能已啟用。
+4. 參數動作 (Action): 右耳增益 +2dB，左耳維持不變，開啟雙耳同步。""",
         adjustment={
             "action_summary": "調整雙耳平衡",
             "parameters": {
@@ -180,7 +207,10 @@ trainset = [
         user_input="全家一起吃飯的時候，坐在對面的人講話我聽得見，但廚房裡女兒喊我就聽不到。",
         scenario_id="SC-06",
         problem_id="#78",
-        reasoning="User is in a group setting (SC-06) and struggling with distance speech (#78). Hearing aids often reduce gain for distant sounds to focus on near speech. Strategy: Increase 'Gain for Soft/Distant Sounds' or reduce the aggressiveness of noise reduction for distant signals.",
+        reasoning="""1. 場景識別 (Environment): 使用者全家吃飯，屬於群體對話情境，且有不同距離的說話者，歸類為 SC-06（群體對話）。
+2. 問題診斷 (Diagnosis): 近距離語音聽得見但遠距離（廚房女兒喊叫）聽不到，是典型的遠距語音不可聽度 (Distance Speech Inaudibility) 問題。可能因方向性麥克風過度抑制側面/後方信號，或 Expansion 閾值過高。對應 Bennett #78 (Distance Speech)。
+3. 聽力學策略 (Strategy): 增加低音量增益 (G50) 以提升遠距微弱語音的可聽性，降低 Expansion Ratio 讓更多微弱信號通過，切換至全向性模式以接收各方向聲源。
+4. 參數動作 (Action): G50 全頻 +3dB, Expansion Ratio=1.2, 方向性切換至 Omnidirectional。""",
         adjustment={
             "action_summary": "增加低音量增益以接收遠距語音",
             "parameters": {
@@ -197,7 +227,10 @@ trainset = [
         user_input="我看電視的時候，背景音樂很大聲，演員講話卻聽不清楚，比戴耳機差多了。",
         scenario_id="SC-16",
         problem_id="#8",
-        reasoning="User is watching TV (SC-16) and struggling with clarity compared to headphones (#8). Strategy: Suggest 'TV Streamer' accessory for best results. If acoustic only, increase mid-frequencies (speech) and reduce low frequencies (background music/effects).",
+        reasoning="""1. 場景識別 (Environment): 使用者在看電視，歸類為 SC-16（電視聆聽）。
+2. 問題診斷 (Diagnosis): 背景音樂蓋過演員對白，且與耳機體驗比較感覺差距大，屬於電視語音清晰度不足問題。混合音源中語音 SNR 不佳。對應 Bennett #8 (TV Quality)。
+3. 聽力學策略 (Strategy): 最佳方案為使用 TV Streamer 配件直接串流音訊。若僅能聲學聆聽，需提升語音頻率 (1kHz-2kHz) 增益並降低低頻（背景音樂/音效）。
+4. 參數動作 (Action): 啟用 TV 程式，G65 1kHz +3dB, 2kHz +4dB, 低頻 -3dB, NR=2。""",
         adjustment={
             "action_summary": "優化電視語音清晰度",
             "parameters": {
@@ -217,7 +250,10 @@ trainset = [
         user_input="我在教堂做禮拜，但因為空間很大回音很重，牧師說什麼我都聽不清楚，聲音糊成一團。",
         scenario_id="SC-05",
         problem_id="#37",
-        reasoning="User is in a reverberant environment (Church, SC-05). Reverberation degrades speech intelligibility (#37). Strategy: Reduce low-frequency gain (to cut muddy reverb) and increase directionality to focus on the speaker.",
+        reasoning="""1. 場景識別 (Environment): 使用者在教堂做禮拜，大空間且回音嚴重，歸類為 SC-05（大型迴響空間）。
+2. 問題診斷 (Diagnosis): 「回音很重 / 聲音糊成一團」是典型的混響 (Reverberation) 導致語音清晰度下降。RT60 過長使得直接聲被反射聲遮蔽。對應 Bennett #37 (Speech in Noise)。關鍵字陷阱：回音環境歸 #37 而非 #5。
+3. 聽力學策略 (Strategy): 降低低頻增益以減少混響能量（混響主要集中於低頻），啟用窄波束方向性聚焦前方講者，開啟空間噪音管理。
+4. 參數動作 (Action): NR=5, 方向性=adaptive_narrow, 低頻 -3dB, 開啟脈衝噪音抑制與空間噪音管理。""",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
             "parameters": {
@@ -236,7 +272,10 @@ trainset = [
         user_input="參加雞尾酒會，周圍大家都在講話，還有人在笑，我完全無法專注聽我朋友說話。",
         scenario_id="SC-07",
         problem_id="#37",
-        reasoning="User is at a cocktail party (SC-07). This is the classic 'Cocktail Party Problem' (#37). Strategy: Maximize Noise Reduction and Speech Enhancement. Use 'Speech in Noise' program.",
+        reasoning="""1. 場景識別 (Environment): 使用者在雞尾酒會，多人同時交談且有笑聲，歸類為 SC-07（雞尾酒會/派對/群體對話）。
+2. 問題診斷 (Diagnosis): 「完全無法專注聽朋友」是經典的雞尾酒會效應 (Cocktail Party Effect)，多重競爭語音源導致 SNR 極差。對應 Bennett #37 (Speech in Noise)。
+3. 聽力學策略 (Strategy): 最大化語音增強與降噪。使用自適應窄波束方向性聚焦目標說話者，啟用空間噪音管理以追蹤流動語音源。
+4. 參數動作 (Action): NR=5, 方向性=adaptive_narrow, 低頻 -3dB, 開啟脈衝噪音抑制與空間噪音管理。""",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
             "parameters": {
@@ -255,7 +294,10 @@ trainset = [
         user_input="火車上跟幾個朋友聊天，但火車行進的聲音太吵了，我們講話都很吃力。",
         scenario_id="SC-08",
         problem_id="#37", # Changed from #28 to #37 to prioritize Speech
-        reasoning="User is in a group on transport (SC-08). Although 'Transport Noise' (#28) is present, the User's GOAL is 'Chatting with friends' which is currently 'difficult'. Therefore, the clinical priority is Speech in Noise (#37), not just Noise Reduction. Strategy: Strong Noise Reduction combined with Speech Enhancement.",
+        reasoning="""1. 場景識別 (Environment): 使用者在火車上與朋友群體聊天，屬於交通工具中的群體對話，歸類為 SC-08（交通工具中的對話）。
+2. 問題診斷 (Diagnosis): 火車行進噪音嚴重影響對話，使用者目標是「聊天」而非單純降噪。雖有背景噪音 (#28)，但因涉及溝通需求，臨床優先歸類為 Bennett #37 (Speech in Noise)。關鍵字陷阱：「吵」+ 有對話需求 → #37 優先於 #28。
+3. 聽力學策略 (Strategy): 強效降噪結合語音增強。使用分離式自適應方向性 (Split Adaptive) 前方聚焦說話者、後方抑制噪音。降低低頻以抑制火車引擎隆隆聲。
+4. 參數動作 (Action): NR=5, Speech Enhancement=4, 方向性=split_adaptive, 低頻 -5dB, 瞬態噪音抑制=high。""",
         adjustment={
             "action_summary": "交通噪音中的語音增強",
             "parameters": {
@@ -274,7 +316,10 @@ trainset = [
         user_input="去幼兒園接孫子，一堆小朋友尖叫大笑，聲音尖銳到我耳朵很痛。",
         scenario_id="SC-09",
         problem_id="#19",
-        reasoning="User is surrounded by children (SC-09). High-pitched screaming is physically painful (#19). Strategy: Strong Transient Noise Reduction (SoundRelax) and reduce high-frequency MPO.",
+        reasoning="""1. 場景識別 (Environment): 使用者在幼兒園，被大量兒童尖叫聲包圍，歸類為 SC-09（兒童遊戲區/幼兒園）。
+2. 問題診斷 (Diagnosis): 兒童尖叫的高頻峰值聲壓極高（可達 100+ dB SPL），導致「耳朵很痛」的物理不適。對應 Bennett #19 (Sounds Too Loud / Painful)。關鍵區分：這是持續性高音壓環境的整體不適 (#19)，非單次突發嚇一跳 (#2)。
+3. 聽力學策略 (Strategy): 依據 AAA 緊急舒適指引，降低 MPO 確保不超過 UCL。加強瞬態噪音抑制 (SoundRelax) 處理尖叫峰值。加速 Attack Time 提升壓縮反應速度。
+4. 參數動作 (Action): MPO -5dB, G80 全頻 -3dB, CR 增加 0.3, NR=5, Attack Time=5ms。""",
         adjustment={
             "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
             "parameters": {
@@ -293,7 +338,10 @@ trainset = [
         user_input="開視訊會議的時候，透過電腦喇叭聽，有些同事的聲音很清楚，但有些離麥克風遠的就聽不太到。",
         scenario_id="SC-12",
         problem_id="#5", # Aligned to Model preference (#5 Specific Person/Soft Speech) instead of #78
-        reasoning="User is on a video conference (SC-12). Issue is variable volume: some clear, some soft ('far from mic'). While distance is the cause, the perceptual problem is 'Speech too soft' (#5). Strategy: Increase compression (WDRC) and Gain for Soft Sounds.",
+        reasoning="""1. 場景識別 (Environment): 使用者在開視訊會議，透過電腦喭叭聽取不同距離的同事語音，歸類為 SC-12（視訊會議）。
+2. 問題診斷 (Diagnosis): 部分同事清楚但離麥克風遠的聽不到，是音量差異導致的輕柔語音不可聽 (Soft Speech Inaudibility)。雖然距離是原因，但知覺上的問題是「聲音太小」。對應 Bennett #5 (Specific Person / Soft Speech)。
+3. 聽力學策略 (Strategy): 增加壓縮比 (WDRC) 以縮小音量差異，提升低音量語音增益 (G50)，啟用語音增強。
+4. 參數動作 (Action): CR=2.5, G50 語音頻率 +5dB, 啟用 Speech Enhancement 與自適應方向性。""",
         adjustment={
             "action_summary": "增強輕柔語音可聽性",
             "parameters": {
@@ -315,7 +363,10 @@ trainset = [
         user_input="去聽演講，講者站得有點遠，雖然有麥克風，但我聽起來還是很吃力，很不清楚。",
         scenario_id="SC-13",
         problem_id="#75",
-        reasoning="User is listening to a lecture (SC-13). Distance is the main factor (#75). Strategy: Telecoil is best if available ('T-coil'). Otherwise, 'Speech in Loud Noise' settings with max forward focus.",
+        reasoning="""1. 場景識別 (Environment): 使用者在聽演講，講者站得較遠，歸類為 SC-13（演講/課堂環境）。
+2. 問題診斷 (Diagnosis): 雖有麥克風但仍聽不清，距離是主要因素，麥克風音質可能不佳且室內可能有混響。對應 Bennett #75 (Auditorium/Lecture)。
+3. 聽力學策略 (Strategy): 最佳方案為使用 Telecoil (T-coil) 接收感應迴路音訊。若無法使用，啟用最大前方聚焦方向性，提升語音頻率增益。考慮 FM 系統或 Remote Mic 配件。
+4. 參數動作 (Action): 啟用 Lecture 程式，方向性=narrow_front, NR=3, G65 1kHz +2dB, 2kHz +3dB。""",
         adjustment={
             "action_summary": "聚焦遠距講者",
             "parameters": {
@@ -334,7 +385,10 @@ trainset = [
         user_input="看舞台劇的時候，演員小聲說話聽不到，突然大叫又嚇我一跳，聲音忽大忽小。",
         scenario_id="SC-14",
         problem_id="#2", # Changed from #19 to #2 to prioritize the 'Sudden/Startle' complaint
-        reasoning="User is at a theater (SC-14). While 'fluctuating sounds' suggests Dynamic Range (#19), the core complaint is being 'startled' by 'sudden screaming'. This is a Sudden Loud Sound (#2) issue. Strategy: Aggressive Impulse Noise Reduction to handle the peaks, coupled with WDRC for the soft sounds.",
+        reasoning="""1. 場景識別 (Environment): 使用者在看舞台劇，有講話與突然大叫的動態變化，歸類為 SC-14（劇場/表演環境）。
+2. 問題診斷 (Diagnosis): 核心投訴是「突然大叫又嚇我一跳」，屬於對突發大聲的驚嚇反應 (Startle Response)。雖然也有「忽大忽小」描述，但關鍵訿是「嚇一跳」。對應 Bennett #2 (Sudden Loud Sound / Startle)。關鍵字陷阱：「突然/嚇一跳」 → #2，非持續性不適 (#19)。
+3. 聽力學策略 (Strategy): 優先啟用最強脈衝噪音抑制 (Impulse NR) 處理峰值，同時使用 WDRC 壓縮處理動態範圍。加速 Attack Time 確保壓縮器快速反應。
+4. 參數動作 (Action): Impulse NR=max, Attack Time=5ms, CR 增加 0.3, MPO -3dB, Transient NR=high。""",
         adjustment={
             "action_summary": "抑制突發大聲並平衡動態範圍",
             "parameters": {
@@ -353,7 +407,10 @@ trainset = [
         user_input="早上聽廣播新聞，總覺得播報員的聲音很扁，像在鐵罐裡說話，聽久了不舒服。",
         scenario_id="SC-17",
         problem_id="#36",
-        reasoning="User is listening to radio (SC-17). 'Tinny' sound (#36) implies lack of bass or too much mid/high gain. Strategy: Boost low frequencies (warmth) and slightly reduce mid/high peaks.",
+        reasoning="""1. 場景識別 (Environment): 使用者早上聽廣播新聞，歸類為 SC-17（廣播/収音機聆聽）。
+2. 問題診斷 (Diagnosis): 「很扁 / 鐵罐裡說話」是典型的 Tinny 音質，表示低頻不足或中高頻過量，導致聲音缺乏溫暖有厚度的感覺。對應 Bennett #36 (Sound Quality)。語義映射：Tinny/扁 → 低頻不足或中高頻過量。
+3. 聽力學策略 (Strategy): 可提升低頻增益增加溫暖度，並稍降中高頻峰值。需平衡 Tinny 感與語音清晰度的關係。
+4. 參數動作 (Action): G65 2kHz -3dB, 4kHz -4dB, 6kHz -5dB，啟用 Treble Reduction。""",
         adjustment={
             "action_summary": "降低高頻增益以減少尖銳感",
             "parameters": {
@@ -372,7 +429,10 @@ trainset = [
         user_input="我在家放這張黑膠唱片，小提琴的高音部分聽起來分叉了，沒有現場聽那麼好聽。",
         scenario_id="SC-18",
         problem_id="#11",
-        reasoning="User is listening to Hi-Fi music (SC-18). Distortion in highs (#11). Strategy: Dedicated 'Music Program' is essential. Remove feedback cancellation (which attacks pure tones like violin) and linearize compression.",
+        reasoning="""1. 場景識別 (Environment): 使用者在家放黑膠唱片聽 Hi-Fi 音樂，歸類為 SC-18（音樂聆聽）。
+2. 問題診斷 (Diagnosis): 「小提琴高音分叉」是典型的音樂失真 (Music Distortion) 症狀。可能原因：Feedback Cancellation 演算法將持續純音（小提琴）誤判為回授而抑制，或 WDRC 壓縮比過高導致動態失真。對應 Bennett #11 (Music Quality / Distortion)。
+3. 聽力學策略 (Strategy): 專用音樂程式 (Music Program) 是關鍵——關閉 Feedback Cancellation、線性化壓縮 (CR≈1.0)、關閉降噪與頻率壓縮，保留音樂動態範圍與細節。
+4. 參數動作 (Action): 啟用 Music 程式, CR=1.0, Feedback Cancellation=1, G65 全頻 -2dB, Frequency Lowering=off, NR=0。""",
         adjustment={
             "action_summary": "切換音樂模式以減少失真並降低音量",
             "parameters": {
@@ -392,7 +452,10 @@ trainset = [
         user_input="開車想聽點音樂放鬆，但輪胎滾動的聲音蓋過了音樂的細節。",
         scenario_id="SC-19",
         problem_id="#28",
-        reasoning="User is listening to music in car (SC-19). Road noise covers music (#28). Strategy: Increase low-frequency noise reduction (specific to road rumble) but try to keep music freq range clear. Difficult balance.",
+        reasoning="""1. 場景識別 (Environment): 使用者在車內聽音樂，有輪胎滾動噪音，歸類為 SC-19（車內音樂聆聽）。
+2. 問題診斷 (Diagnosis): 「輪胎滾動聲音蓋過音樂細節」屬於穩態低頻噪音（路面噪音）遮蔽音樂的問題。對應 Bennett #28 (Unwanted Sounds)。關鍵區分：無語音需求 → #28 非 #37。
+3. 聽力學策略 (Strategy): 增加低頻降噪以抑制路面噪音 (Road Rumble)，但盡量保留音樂頻率範圍的清晰度。使用分離式方向性。需平衡降噪與音樂音質。
+4. 參數動作 (Action): NR=5, 方向性=split_adaptive, 低頻 -5dB, Transient NR=high。""",
         adjustment={
             "action_summary": "抑制穩態噪音",
             "parameters": {
@@ -410,7 +473,10 @@ trainset = [
         user_input="走在馬路上，旁邊公車突然按喇叭，那個聲音大到我心臟都要跳出來了。",
         scenario_id="SC-21",
         problem_id="#2",
-        reasoning="User is on a busy street (SC-21). Sudden loud noise (#2) causes startle. Strategy: Aggressive 'Sudden Impulse Noise Reduction' and check MPO (Maximum Power Output).",
+        reasoning="""1. 場景識別 (Environment): 使用者走在馬路上，屬於戶外交通環境，歸類為 SC-21（繁忙街道）。
+2. 問題診斷 (Diagnosis): 「公車突然按喇叭 / 心臟都要跳出來」是典型的對突發大聲的驚嚇反應 (Startle Response)。對應 Bennett #2 (Sudden Loud Sound)。關鍵字陷阱：「突然/嚇一跳/心臟跳」 → #2，非持續性不適 (#19)。
+3. 聽力學策略 (Strategy): 啟用最強的突發脈衝噪音抑制 (Impulse NR)，檢查 MPO 是否設定過高。極短 Attack Time 確保壓縮器立即反應。
+4. 參數動作 (Action): Impulse NR=max, MPO -5dB, Attack Time=1ms, Transient NR=max。""",
         adjustment={
             "action_summary": "抑制突發脈衝噪音",
             "parameters": {
@@ -428,7 +494,10 @@ trainset = [
         user_input="搭火車長途旅行，雖然沒在幹嘛，但那種持續的轟隆聲讓我頭很痛。",
         scenario_id="SC-23",
         problem_id="#53",
-        reasoning="User is idle on transport (SC-23). Continuous noise causes fatigue/headache (#53). Strategy: Maximum comfort / Noise suppression. Reduce overall gain if necessary.",
+        reasoning="""1. 場景識別 (Environment): 使用者搭火車長途旅行，無特定活動，歸類為 SC-23（交通工具中休息）。
+2. 問題診斷 (Diagnosis): 「持續的轟隆聲 / 頭很痛」是典型的聆聽疲勞 (Listening Fatigue) 症狀。持續性噪音暴露導致認知負荷過大，非突發性疼痛。對應 Bennett #53 (Listening Fatigue)。
+3. 聽力學策略 (Strategy): 最大化舒適度與噪音抑制。可降低整體增益減少聆聽負擔。啟用 Own Voice Processing 確保自己說話自然。
+4. 參數動作 (Action): NR=5, G65 全頻 -2dB, 啟用舒適程式與 Own Voice Processing。""",
         adjustment={
             "action_summary": "最大化舒適度，降低聆聽疲勞",
             "parameters": {
@@ -446,7 +515,10 @@ trainset = [
         user_input="去海邊散步聽海浪聲，但風吹過助聽器的聲音呼呼叫，蓋過了海浪聲。",
         scenario_id="SC-24",
         problem_id="#76",
-        reasoning="User is in nature (SC-24). Wind noise is the issue (#76). Strategy: Maximize Wind Block. 'Outdoor/Nature' program.",
+        reasoning="""1. 場景識別 (Environment): 使用者在海邊散步，戶外自然環境，歸類為 SC-24（戶外/自然環境）。
+2. 問題診斷 (Diagnosis): 「風吹過助聽器呼呼叫」是典型的風噪 (Wind Noise) 問題。風流越過麥克風接口產生低頻渦流噪音，遮蔽其他聲音。對應 Bennett #76 (Wind Noise)。
+3. 聽力學策略 (Strategy): 最大化風噪阻擋 (Wind Block)，降低低頻增益以減少風噪影響。啟用 Wind Guard 麥克風模式。若使用開放式耳塞，風噪阻擋效果可能有限。
+4. 參數動作 (Action): Wind NR=max, 低頻 -4dB, 麥克風模式=wind_guard, NR=4。""",
         adjustment={
             "action_summary": "最大化風噪阻擋並優先電話音訊",
             "parameters": {
@@ -464,7 +536,10 @@ trainset = [
         user_input="在教堂聽牧師講道，回音很重，聲音都糊在一起。",
         scenario_id="SC-05",
         problem_id="#37",
-        reasoning="User is in a reverberant space (SC-05). Complaint is 'blur/echo', which is an Environmental issue (#37 Quality in Noise), NOT a specific voice issue (#5). Strategy: Cut Low Frequencies to reduce reverb masking.",
+        reasoning="""1. 場景識別 (Environment): 使用者在教堂聽牧師講道，大空間且回音重，歸類為 SC-05（大型迴響空間）。
+2. 問題診斷 (Diagnosis): 「回音很重 / 聲音糊在一起」是混響 (Reverberation) 導致語音清晰度下降。歸類為 Bennett #37 (Speech in Noise)。關鍵字陷阱：回音/糊 = 環境問題 (#37)，非個人聲音特徵問題 (#5)。
+3. 聽力學策略 (Strategy): 削減低頻以減少混響遮蔽。啟用固定方向性聚焦前方講壇。
+4. 參數動作 (Action): 低頻 -4dB, NR=3, 方向性=fixed_directional。""",
         adjustment={
             "action_summary": "降低低頻增益以減少混響遮蔽",
             "parameters": {
@@ -481,7 +556,10 @@ trainset = [
         user_input="房間很安靜，但冰箱的嗡嗡聲還是很明顯，一直在那邊響。",
         scenario_id="SC-22",
         problem_id="#4",
-        reasoning="User is in a quiet room (SC-22). Complaint is about soft, constant mechanical sounds (fridge). This is 'Soft Sounds Too Loud' (#4), NOT 'Noise' (#28). Strategy: Increase Expansion (Low-level squelch).",
+        reasoning="""1. 場景識別 (Environment): 使用者在安靜房間，歸類為 SC-22（安靜環境）。
+2. 問題診斷 (Diagnosis): 「安靜房間 / 冰箱嗡嗡聲很明顯」是典型的微弱持續性機械音被過度放大。對應 Bennett #4 (Soft Sounds Too Loud)。關鍵字陷阱：「安靜環境 + 機械聲吵」= #4，非「嘈雜環境噪音」= #28。
+3. 聽力學策略 (Strategy): 增加 Expansion 閾值讓助聽器抑制低於語音層級的微弱聲音。降低 G50 低頻增益以減少低頻機械音放大。
+4. 參數動作 (Action): Expansion Threshold=50dB, G50 低頻 -5dB。""",
         adjustment={
             "action_summary": "增強擴展 (Expansion) 以抑制微弱環境音",
             "parameters": {
@@ -497,7 +575,10 @@ trainset = [
         user_input="我在參加一個大型派對，周圍幾百人同時講話，非常吵雜，我完全聽不清朋友們在說什麼。",
         scenario_id="SC-07",
         problem_id="#37",
-        reasoning="User is at a 'Large Party' ('大型派對') with 'hundreds of people' ('幾百人'). This is definitively SC-07 (Group/Party), NOT SC-02. Problem is 'Speech in Noise' (#37). Strategy: Maximize Speech Clarity in Noise.",
+        reasoning="""1. 場景識別 (Environment): 使用者在「大型派對」，「幾百人」同時講話，明確屬於大型群體社交場合，歸類為 SC-07（派對/群體對話），非 SC-02（餐廳一對一）。
+2. 問題診斷 (Diagnosis): 「完全聽不清朋友們」屬於極端噪音中的語音理解困難。對應 Bennett #37 (Speech in Noise)。
+3. 聽力學策略 (Strategy): 最大化 SNR：啟用最高等級降噪、空間語音追蹤、語音增強。
+4. 參數動作 (Action): Speech in Loud Noise 程式, NR=5, 方向性=adaptive_spatial, Speech Enhancement=max。""",
         adjustment={
             "action_summary": "派對模式：最大化語音清晰度",
             "parameters": {
@@ -515,7 +596,10 @@ trainset = [
         user_input="(憤怒) 我真的受夠了！這助聽器一點用都沒有，我們在安靜的小會議室開會，老闆就坐在我對面，我卻完全聽不到他在說什麼！",
         scenario_id="SC-01", # Changed to SC-01 (One-on-one in quiet)
         problem_id="#5",
-        reasoning="User expresses strong ANGER. Context is 'Small Quiet Meeting Room' and 'Sitting Opposite' (One-on-one). While it's a 'Meeting' (socially SC-06), acoustically it is SC-01 (One Person in Quiet). The model correctly prioritizes acoustic physics (SC-01) for best parameter mapping. Problem is 'Specific Person/Soft Speech' (#5). Strategy: Maximize aid performance for specific speaker.",
+        reasoning="""1. 場景識別 (Environment): 使用者在「安靜的小會議室」與老闆「坐在對面」對話。雖然是會議環境，但聲學上屬於安靜環境一對一對話，歸類為 SC-01。
+2. 問題診斷 (Diagnosis): 「完全聽不到老闆說什麼」屬於特定人声音清晰度問題。使用者有強烈憤怒情緒。對應 Bennett #5 (Specific Person / Soft Speech)。
+3. 聽力學策略 (Strategy): SC-01 優先使用窄波束前方聚焦方向性，而非 SC-06 的全向性會議模式。情緒急迫時應優先處理可聽度。
+4. 參數動作 (Action): NR=5, 方向性=narrow_front, 低頻 -3dB, Impulse NR=on, Spatial NR=off（一對一不需要）。""",
         adjustment={
             "action_summary": "最大化降噪並聚焦前方方向性",
             "parameters": {
@@ -534,7 +618,10 @@ trainset = [
         user_input="爛透了，音質好差，聽起來耳朵很痛，我不想戴了！",
         scenario_id="Global",
         problem_id="#19", 
-        reasoning="User input is Abusive/Rejection. Added 'Hurts ears' ('耳朵很痛') to explicitly justify #19 (Physical Comfort). Emergency Comfort Rule applies.",
+        reasoning="""1. 場景識別 (Environment): 輸入極短且帶有強烈負面情緒（痛苦/拒絕），觸發緊急舒適規則，歸類為 Global。
+2. 問題診斷 (Diagnosis): 「爛透了 / 耳朵很痛 / 不想戴」含有疼痛指標與極端拒絕。對應 Bennett #19 (Sounds Too Loud / Painful)。緊急舒適規則：當使用者表達疼痛時，無論技術分析結果如何，必須優先降低音量。
+3. 聽力學策略 (Strategy): 依據 AAA 緊急舒適指引，立即降低 MPO 與大音量增益，確保使用者不會因疼痛而拒絕配戴。
+4. 參數動作 (Action): MPO -5dB, G80 全頻 -3dB, CR 增加 0.3, NR=5, Attack Time=5ms。""",
         adjustment={
             "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
             "parameters": {
@@ -553,7 +640,10 @@ trainset = [
         user_input="Terrible, sound quality is bad",
         scenario_id="Global",
         problem_id="#19",
-        reasoning="User input is short and highly negative ('Terrible'). Emergency Comfort Rule applies. Force map to #19 (Too Loud/Painful) for immediate relief.",
+        reasoning="""1. 場景識別 (Environment): 輸入極短且高度負面 ('Terrible')，觸發緊急舒適規則，歸類為 Global。
+2. 問題診斷 (Diagnosis): 英文短輸入 (≤5 words) 且極端負面情緒，強制對應 Bennett #19 (Too Loud / Painful) 以立即紓解不適。
+3. 聽力學策略 (Strategy): 緊急舒適模式：立即降低 MPO 與大音量增益，最大化降噪。
+4. 參數動作 (Action): MPO -5dB, G80 全頻 -3dB, CR 增加 0.3, NR=5, Attack Time=5ms。""",
         adjustment={
             "action_summary": "緊急舒適模式：降低 MPO 與高音量增益",
             "parameters": {
@@ -572,7 +662,10 @@ trainset = [
         user_input="走在路上突然一台卡車按喇叭，那個聲音大到我整個人跳起來，心臟都要停了。",
         scenario_id="SC-21",
         problem_id="#2",
-        reasoning="User was startled by a SUDDEN loud sound (horn) in a busy street (SC-21). While the sound was 'too loud', the key reaction is 'startle/jump' (#2). Strategy: Aggressive Impulse Noise Reduction is more appropriate than just lowering overall Gain (#19). Check Keyword Trap: 'Sudden/Startle' -> #2.",
+        reasoning="""1. 場景識別 (Environment): 使用者走在路上，屬於戶外交通環境，歸類為 SC-21（繁忙街道）。
+2. 問題診斷 (Diagnosis): 「突然卡車按喇叭 / 整個人跳起來 / 心臟都要停了」是典型的驚嚇反應。對應 Bennett #2 (Sudden Loud Sound)。關鍵字陷阱：「突然 + 嚇一跳」 → #2，非 #19。雖然聲音「大到」，但核心反應是 startle。
+3. 聽力學策略 (Strategy): 最強脈衝噪音抑制處理突發峰值，而非單純降低整體增益 (#19)。極短 Attack Time 確保立即反應。
+4. 參數動作 (Action): Impulse NR=max, Attack Time=1ms, Transient NR=max, MPO -3dB。""",
         adjustment={
             "action_summary": "抑制突發脈衝噪音",
             "parameters": {
@@ -590,7 +683,10 @@ trainset = [
         user_input="在安靜的房間裡，我太太說話比較小聲，我都聽不太清楚，要請她重複。",
         scenario_id="SC-01",
         problem_id="#5",
-        reasoning="User is in a quiet room (SC-01). Issue is INAUDIBILITY of soft speech. KEYWORD TRAP: 'Soft sounds'. This is NOT #4 (Soft sounds too loud/annoying). This is #5 (Specific person/Soft speech) or #78. Strategy: Increase Gain for Soft Sounds (G50).",
+        reasoning="""1. 場景識別 (Environment): 使用者在安靜房間與太太對話，歸類為 SC-01（安靜環境一對一對話）。
+2. 問題診斷 (Diagnosis): 「太太說話比較小聲 / 聽不清楚 / 要請她重複」是輕柔語音不可聽 (Soft Speech Inaudibility)。對應 Bennett #5 (Specific Person / Soft Speech)。關鍵字陷阱：「小聲」= 聽不到 (#5)，非「小聲太吵」(#4)。
+3. 聽力學策略 (Strategy): 增加低音量語音增益 (G50)，提高壓縮比以擴大動態範圍，降低 Expansion 閾值讓更多微弱信號通過。
+4. 參數動作 (Action): G50 語音頻率 +5dB, CR=2.2, Expansion Threshold=35dB。""",
         adjustment={
             "action_summary": "增強輕柔語音可聽性",
             "parameters": {
@@ -607,7 +703,10 @@ trainset = [
         user_input="聲音聽起來很尖很刺，像鐵罐聲，但如果把聲音轉小，在餐廳我又聽不清楚朋友說話。",
         scenario_id="SC-02",
         problem_id="#36",
-        reasoning="User reports 'sharp/tinny' (#36) AND 'cannot hear in noise' (#37). Context is 'Restaurant' (SC-02). CONFLICT: Reducing highs fixes #36 but hurts #37. PRIORITY: Physical discomfort (#36) usually leads to rejection, so it must be addressed first, but carefully. Strategy: Lower G80 (Loud) High Frequencies for comfort, but maintain G50 (Soft) High Frequencies for clarity. Use Frequency Compression.",
+        reasoning="""1. 場景識別 (Environment): 使用者描述「餐廳」環境，歸類為 SC-02（吵雜環境一對一對話）。
+2. 問題診斷 (Diagnosis): 使用者有衝突需求：「尖/刺」(#36 Sound Quality) 且「餐廳聽不清」(#37)。降低高頻可修復 #36 但傷害 #37。優先歸類：物理不適 (#36) 會導致使用者拒絕配戴，必須優先處理。對應 Bennett #36。
+3. 聽力學策略 (Strategy): 折衷策略：降低大音量 (G80) 高頻增益改善舒適度，但保留小音量 (G50) 高頻增益以維持語音清晰度。使用頻率壓縮 (Frequency Lowering)。
+4. 參數動作 (Action): G80 高頻 -4dB, G50 高頻 不變, Frequency Lowering=on, Treble Reduction=moderate。""",
         adjustment={
             "action_summary": "平衡舒適度與清晰度：降低大音量高頻增益",
             "parameters": {
@@ -625,7 +724,10 @@ trainset = [
         user_input="我在公司聚餐，大家走來走去聊天，這裡一堆人同時講話，我根本聽不清誰在叫我。",
         scenario_id="SC-07",
         problem_id="#37",
-        reasoning="User is at a 'company party' (gathering), with 'people walking around' (dynamic sources) and 'many people talking at once' (Babble noise). This distinguishes SC-07 (Group/Party) from SC-02 (Fixed One-on-One Restaurant). The problem is Speech in Noise (#37). Strategy: 'Speech in Loud Noise' program with Spatial Noise Cancellation.",
+        reasoning="""1. 場景識別 (Environment): 使用者在「公司聚餐」，「走來走去聊天」且「一堆人同時講話」，屬於多人流動社交場合，歸類為 SC-07（派對/群體對話）。區分：「走來走去」（動態聲源）= SC-07，「固定對面」= SC-02。
+2. 問題診斷 (Diagnosis): 「聽不清誰在叫我」屬於嘈雜環境中的語音理解困難。對應 Bennett #37 (Speech in Noise)。
+3. 聽力學策略 (Strategy): 使用空間語音取消和「噪音中語音」程式。SC-07 多重流動聲源需啟用空間語音追蹤，而非 SC-02 的單純前方聚焦。
+4. 參數動作 (Action): Speech in Loud Noise 程式, 方向性=adaptive_spatial, Speech Enhancement=5, NR=4。""",
         adjustment={
             "action_summary": "開啟派對模式：360度語音偵測",
             "parameters": {
@@ -643,7 +745,10 @@ trainset = [
         user_input="我只要去聽戲劇表演，那些忽大忽小的聲音就讓我不舒服，覺得耳朵壓力很大，很累。",
         scenario_id="SC-14",
         problem_id="#19",
-        reasoning="User mentions 'fluctuating sounds' (dynamics) causing 'discomfort/pressure/fatigue'. Unlike #2 (Startle) which is a reaction to a single sudden event, this is a sustained tolerance issue (#19) due to wide dynamic range. Strategy: Compress the dynamic range (Increase WDRC ratios) and reduce MPO.",
+        reasoning="""1. 場景識別 (Environment): 使用者在看戲劇表演，有忽大忽小的動態聲音，歸類為 SC-14（劇場/表演環境）。
+2. 問題診斷 (Diagnosis): 「忽大忽小 / 不舒服 / 耳朵壓力大 / 很累」是持續性耽受度問題，與 #2 (Startle) 的立即驚嚇反應不同。對應 Bennett #19 (Sounds Too Loud)。關鍵區分：「累/壓力/持續不適」= #19，「突然嚇一跳」= #2。
+3. 聽力學策略 (Strategy): 增加 WDRC 壓縮比以壓縮動態範圍，降低 MPO。與 #2 不同，此處需的是刺壓縮而非脈衝抑制。
+4. 參數動作 (Action): CR 增加 0.5, MPO -4dB, G80 全頻 -3dB, Attack Time=10ms。""",
         adjustment={
             "action_summary": "增加壓縮比以改善動態範圍舒適度",
             "parameters": {
@@ -661,7 +766,10 @@ trainset = [
         user_input="坐火車時，那個低頻隆隆聲一直在響，聲音大到蓋過所有聲音，我覺得太吵了。",
         scenario_id="SC-23", 
         problem_id="#28",
-        reasoning="User is on a train (SC-23). Complaint is 'Rumble' covering 'all sounds'. No mention of speech or fatigue/rest. The issue is purely Unwanted Noise (#28). Strategy: Low-freq noise reduction.",
+        reasoning="""1. 場景識別 (Environment): 使用者坐火車，歸類為 SC-23（交通工具中）。
+2. 問題診斷 (Diagnosis): 「低頻隆隆聲一直在響 / 蓋過所有聲音 / 太吵」明確指出低頻噪音源且無語音或疲勞描述。對應 Bennett #28 (Unwanted Sounds)。關鍵區分：無語音需求 → #28；若有對話需求 → #37；若有疲勞描述 → #53。
+3. 聽力學策略 (Strategy): 針對低頻噪音頻譜進行抑制。不需啟用語音增強（無對話需求）。
+4. 參數動作 (Action): NR=5, Transient NR=medium, 低頻 -6dB, Speech Enhancement=off。""",
         adjustment={
             "action_summary": "強效抑制交通噪音",
             "parameters": {
@@ -679,7 +787,10 @@ trainset = [
         user_input="我在安靜的個人辦公室裡跟處長討論專案，雖然沒有其他噪音，但他講話很小聲，我聽得很吃力。",
         scenario_id="SC-01", # Changed to SC-01
         problem_id="#5",
-        reasoning="User is in a 'Quiet Office' discussing with 'Manager' (One person). Acoustic Scene is SC-01 (One-on-one Quiet). While context is work, the optimal hearing strategy is focused directionality (SC-01), not group spatial awareness (SC-06). Problem is Soft Speech (#5). Strategy: Narrow Directionality.",
+        reasoning="""1. 場景識別 (Environment): 使用者在「安靜個人辦公室」與「處長」一對一討論，聲學場景屬於安靜環境一對一對話，歸類為 SC-01。雖為工作環境，但最佳策略是 SC-01 而非 SC-06。
+2. 問題診斷 (Diagnosis): 「講話很小聲 / 聽得很吃力」屬於特定人声音太小的問題。對應 Bennett #5 (Specific Person / Soft Speech)。
+3. 聽力學策略 (Strategy): 使用窄波束前方聚焦方向性 (Narrow Front) 以獲得最佳 SNR，提升低音量語音增益。一對一安靜環境不需要群體空間感知 (SC-06)。
+4. 參數動作 (Action): 基本程式 (Program 1), 方向性=narrow_front, G50 語音頻率 +4dB, NR=2。""",
         adjustment={
             "action_summary": "工作會議模式：聚焦說話者",
             "parameters": {
@@ -692,4 +803,95 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
+    # ============================================================================
+    # 語義映射範例組 (Semantic Mapping Examples)
+    # 專門處理主觀形容詞的對應，建立向量空間中的語義橋樑
+    # ============================================================================
+
+    # Example 38: 語義映射 - "悶悶的 / 糊糊的" (Muddy/Muffled)
+    dspy.Example(
+        user_input="戴助聽器聽人說話，聲音悶悶的，好像隔了一層布，不夠清楚。",
+        scenario_id="SC-01",
+        problem_id="#36",
+        reasoning="""1. 場景識別 (Environment): 使用者提到「聽人說話」，屬於一對一對話情境，歸類為 SC-01（安靜環境一對一對話）。
+2. 問題診斷 (Diagnosis): 「悶悶的 / 隔了一層布」是典型的高頻增益不足 (Lack of High Freq Gain) 症狀。高頻語音線索（如 /s/, /f/, /th/）被遮蔽，導致語音清晰度下降。對應 Bennett #36 (Sound Quality)。語義映射：Muddy/Muffled → 高頻增益不足。關鍵字陷阱：「不夠清楚」≠ #5 (Specific Person)，因為問題在於音質而非說話者音量。
+3. 聽力學策略 (Strategy): 依據 NAL-NL2，需檢查 2kHz-6kHz 頻段的增益是否達到處方目標。若為新用戶適應問題，可分階段提升。需排除通氣孔 (Vent) 過小造成的堵耳效應。
+4. 參數動作 (Action): 提升高頻增益 (G65 2kHz-6kHz +2~4dB)，確認通氣孔尺寸適當。""",
+        adjustment={
+            "action_summary": "提升高頻增益以改善語音清晰度",
+            "parameters": {
+                "G65_2kHz_dB": 2,
+                "G65_4kHz_dB": 3,
+                "G65_6kHz_dB": 4,
+                "vent_check": "recommend"
+            },
+            "clinical_notes": "「悶悶的」通常對應高頻增益不足。需確認 REM (Real Ear Measurement) 是否達標。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 39: 語義映射 - "空空的 / 桶子裡" (Hollow/Barrel) - 堵耳效應
+    dspy.Example(
+        user_input="我自己講話的時候，聲音聽起來空空的，好像在桶子裡說話一樣，很不舒服。",
+        scenario_id="SC-01",
+        problem_id="#20",
+        reasoning="""1. 場景識別 (Environment): 使用者描述「自己講話」時感受異常，隱含一對一對話情境，歸類為 SC-01。
+2. 問題診斷 (Diagnosis): 「空空的 / 桶子裡」加上「自己講話」，是典型的堵耳效應 (Occlusion Effect)。耳模或耳塞過於密封，低頻骨導聲能被困在耳道中放大，導致自己的聲音聽起來異常。對應 Bennett #20 (Own Voice Sounds Odd/Unnatural)。語義映射：Hollow/Barrel + 自己講話 → Occlusion Effect → #20。
+3. 聽力學策略 (Strategy): 首選處理方式是增加通氣孔尺寸或改用開放式耳塞 (Open Dome)。若物理改變不可行，可降低 1kHz 以下的增益作為軟體補償。
+4. 參數動作 (Action): 降低低頻增益 (G65 250Hz-1kHz -3~5dB)，建議臨床檢查耳模密封度。""",
+        adjustment={
+            "action_summary": "降低低頻增益以減輕堵耳效應",
+            "parameters": {
+                "G65_250Hz_dB": -5,
+                "G65_500Hz_dB": -4,
+                "G65_1kHz_dB": -2,
+                "occlusion_management": "on"
+            },
+            "clinical_notes": "堵耳效應 (Occlusion) 最佳解法是增大通氣孔。軟體補償僅為暫時措施。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 40: 語義映射 - "薄薄的" (Thin) - 低頻不足
+    dspy.Example(
+        user_input="聽音樂的時候覺得聲音薄薄的，沒有厚度，低音都不見了。",
+        scenario_id="SC-18",
+        problem_id="#11",
+        reasoning="""1. 場景識別 (Environment): 使用者在聽音樂 (SC-18)，描述整體音質缺乏厚度。
+2. 問題診斷 (Diagnosis): 「薄薄的 / 沒有厚度 / 低音不見了」指向低頻增益不足 (Lack of Low Freq Gain)。在音樂聆聽情境中，音質問題歸類為 Bennett #11 (Music Quality/Distortion)。語義映射：Thin → 低頻不足，與 Tinny/Sharp 雖在向量空間接近但方向不同——Thin 偏向缺少低頻，Tinny 偏向高頻過多。
+3. 聽力學策略 (Strategy): 適度增加 250Hz-1kHz 增益以恢復低頻豐富度。但須注意不可過量導致語音遮蔽效應 (Upward Spread of Masking)。音樂模式下可允許較寬的頻率響應，使用線性壓縮保留動態。
+4. 參數動作 (Action): 提升低頻增益 (G65 250Hz-1kHz +2~3dB)，啟用音樂模式，CR≈1.2。""",
+        adjustment={
+            "action_summary": "提升低頻增益以恢復音樂厚度",
+            "parameters": {
+                "program": "music",
+                "G65_250Hz_dB": 3,
+                "G65_500Hz_dB": 2,
+                "G65_1kHz_dB": 1,
+                "compression_ratio": 1.2
+            },
+            "clinical_notes": "「薄薄的」與「尖銳」不同：前者缺低頻，後者高頻過多。增加低頻時注意語音遮蔽風險。"
+        }
+    ).with_inputs("user_input"),
+
+    # Example 41: 語義映射 - "破破的 / 裂開" (Distorted/Crackle) - MPO 問題
+    dspy.Example(
+        user_input="大聲說話或拍手的時候，助聽器發出破破的聲音，像喇叭壞掉一樣。",
+        scenario_id="SC-20",
+        problem_id="#11",
+        reasoning="""1. 場景識別 (Environment): 使用者描述在大音量輸入（大聲說話、拍手）時出現失真，屬於高音壓環境，歸類為 SC-20（嘈雜/大聲環境）。
+2. 問題診斷 (Diagnosis): 「破破的 / 喇叭壞掉」在大聲時出現，是典型的 MPO (Maximum Power Output) 設定過低或峰值削切 (Peak Clipping) 問題。輸入信號超過助聽器處理能力上限時產生非線性失真。對應 Bennett #11 (Distortion)。語義映射：Distorted/Crackle → MPO too low 或 Peak Clipping。
+3. 聽力學策略 (Strategy): 依據 AAA 指引，需提高 MPO 但不超過使用者的 UCL (Uncomfortable Loudness Level)。若 MPO 已在安全範圍上限，則改用 WDRC 壓縮來限制峰值而非硬削切。
+4. 參數動作 (Action): 提高 MPO (+3~5dB)，降低 G80 增益，確保使用壓縮限幅而非峰值削切。""",
+        adjustment={
+            "action_summary": "提高 MPO 並改用壓縮限幅以消除失真",
+            "parameters": {
+                "MPO_change_dB": 3,
+                "G80_all_channels_dB": -2,
+                "compression_ratio_increase": 0.3,
+                "output_limiting": "compression"
+            },
+            "clinical_notes": "失真通常由 MPO 過低或峰值削切引起。提高 MPO 前須確認未超過 UCL。"
+        }
+    ).with_inputs("user_input"),
+
 ]
+
