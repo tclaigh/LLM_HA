@@ -893,5 +893,137 @@ trainset = [
         }
     ).with_inputs("user_input"),
 
+    # ============================================================================
+    # 對照範例強化組 (Contrastive Learning Pairs)
+    # 針對 Benchmark 失敗的 6 個核心邊界點進行「成對校正」
+    # ============================================================================
+
+    # Pair 1: 噪音中的語音 (#37) vs. 單純環境噪音 (#28)
+    dspy.Example(
+        user_input="火車引擎一直轟隆隆地響，搞得我完全聽不到旁邊朋友在說什麼，太吵了。",
+        scenario_id="SC-23",
+        problem_id="#37",
+        reasoning="""1. 場景識別 (Environment): 火車內部環境 (SC-23)，持續性低頻噪音。
+2. 問題診斷 (Diagnosis): 雖然有強烈背景噪音 (#28)，但使用者明確指出「聽不到朋友在說什麼」，表示存在溝通意圖。臨床邏輯中，語音需求優先於單純降噪。對應 Bennett #37 (Speech in Noise)。
+3. 聽力學策略 (Strategy): 結合強效降噪與語音增強，使用方向性麥克風聚焦前方。
+4. 參數動作 (Action): NR=5, Speech Enhancement=on, 低頻 -4dB。""",
+        adjustment={"action_summary": "交通噪音中的語音增強", "parameters": {"noise_reduction_level": 5, "speech_enhancement": "on", "G65_low_freq_dB": -4}, "clinical_notes": "有語音需求時優先選 #37 而非 #28。"}
+    ).with_inputs("user_input"),
+
+    dspy.Example(
+        user_input="這火車的引擎聲真的很大，在這邊坐久了耳朵很吵，很不舒服。",
+        scenario_id="SC-23",
+        problem_id="#28",
+        reasoning="""1. 場景識別 (Environment): 火車內部環境 (SC-23)，持續性低頻噪音。
+2. 問題診斷 (Diagnosis): 使用者抱怨噪音本身導致「耳朵很吵/不舒服」，未提到任何語音或溝通意圖。此時應優先處理環境噪音干擾。對應 Bennett #28 (Unwanted Sounds)。
+3. 聽力學策略 (Strategy): 使用強效穩態降噪抑制低頻頻譜。
+4. 參數動作 (Action): NR=5, Transient NR=on, 低頻 -6dB。""",
+        adjustment={"action_summary": "抑制交通工具穩態噪音", "parameters": {"noise_reduction_level": 5, "G65_low_freq_dB": -6}, "clinical_notes": "無語音需求且無疲勞描述時選 #28。"}
+    ).with_inputs("user_input"),
+
+    # Pair 2: 音質悶糊 (#36) vs. 音量太小 (#5)
+    dspy.Example(
+        user_input="聽人說話感覺聲音悶悶的，好像中間隔了一層毛玻璃，很不清脆。",
+        scenario_id="SC-01",
+        problem_id="#36",
+        reasoning="""1. 場景識別 (Environment): 安靜環境對話 (SC-01)。
+2. 問題診斷 (Diagnosis): 「悶悶的/隔了一層處/不清脆」是指音質 (Sound Quality) 發生質變，典型的高頻增益不足。對應 Bennett #36 (Sound Quality)。關鍵字辨析：這是音質「悶」，不是聲音「小」。
+3. 聽力學策略 (Strategy): 提升 2kHz 以上的高頻增益。
+4. 參數動作 (Action): G65 2k-6k +3dB。""",
+        adjustment={"action_summary": "提升高頻增益改善音質悶糊感", "parameters": {"G65_2kHz_dB": 3, "G65_4kHz_dB": 3}, "clinical_notes": "「悶/糊」是音質問題 (#36)，非音量問題 (#5)。"}
+    ).with_inputs("user_input"),
+
+    dspy.Example(
+        user_input="老婆站在我對面說話小小聲的，我聽得好辛苦，都要猜她在講什麼。",
+        scenario_id="SC-01",
+        problem_id="#5",
+        reasoning="""1. 場景識別 (Environment): 安靜環境對話 (SC-01)。
+2. 問題診斷 (Diagnosis): 「小小聲/聽得辛苦/要用猜的」是典型的量能不足導致的可聽度 (Inaudibility) 問題。對應 Bennett #5 (Specific Person / Soft Speech)。
+3. 聽力學策略 (Strategy): 提升低音量 (G50) 語音增益。
+4. 參數動作 (Action): G50 全頻 +4dB。""",
+        adjustment={"action_summary": "提升低音量增益以增強可聽度", "parameters": {"G50_all_channels_dB": 4}, "clinical_notes": "「小聲/聽不到」是能力問題 (#5)，非音質問題 (#36)。"}
+    ).with_inputs("user_input"),
+
+    # Pair 3: 固定 1對1 (SC-02) vs. 流動聚會 (SC-07)
+    dspy.Example(
+        user_input="在吵雜的熱炒店，我朋友就坐在我對面，但我完全聽不到他在說什麼。",
+        scenario_id="SC-02",
+        problem_id="#37",
+        reasoning="""1. 場景識別 (Environment): 雖然環境吵雜，但明確指出「朋友坐在對面」，屬於固定位置的一對一對話，歸類為 SC-02。
+2. 問題診斷 (Diagnosis): 噪音下語音清晰度問題 (#37)。
+3. 聽力學策略 (Strategy): 啟用適自應窄波束 (Narrow Beamforming) 聚焦前方。
+4. 參數動作 (Action): Directionality=adaptive_narrow, NR=5。""",
+        adjustment={"action_summary": "聚焦前方說話者", "parameters": {"directionality_mode": "adaptive_narrow", "noise_reduction_level": 5}, "clinical_notes": "對向坐姿明確時選 SC-02。"}
+    ).with_inputs("user_input"),
+
+    dspy.Example(
+        user_input="這裡聚餐人好多，大家走來走去聊天，聲音有夠吵，我根本分不清誰在說話。",
+        scenario_id="SC-07",
+        problem_id="#37",
+        reasoning="""1. 場景識別 (Environment): 「人好多/走來走去/多人同時聊天」，屬於流動聲源的多人社交場景，歸類為 SC-07。
+2. 問題診斷 (Diagnosis): 噪音下語音清晰度問題 (#37)。
+3. 聽力學策略 (Strategy): 啟用空間語音追蹤 (Adaptive Spatial) 以接收全方位語音。
+4. 參數動作 (Action): Directionality=adaptive_spatial, NR=4。""",
+        adjustment={"action_summary": "啟用全方位語音偵測", "parameters": {"directionality_mode": "adaptive_spatial", "noise_reduction_level": 4}, "clinical_notes": "動態多人環境選 SC-07。"}
+    ).with_inputs("user_input"),
+
+    # Pair 4: 音樂失真 (#11) vs. 持續太大聲 (#19)
+    dspy.Example(
+        user_input="我在聽交響樂，那個大提琴聲音變得很粗糙，聽起來分叉裂開了。",
+        scenario_id="SC-18",
+        problem_id="#11",
+        reasoning="""1. 場景識別 (Environment): 音樂聆聽 (SC-18)。
+2. 問題診斷 (Diagnosis): 「粗糙/分叉/裂開」是典型的失真描述，表示信號處理過度。對應 Bennett #11 (Music Distortion)。
+3. 聽力學策略 (Strategy): 使用線性壓縮減少失真。
+4. 參數動作 (Action): CR=1.0, NR=ref off。""",
+        adjustment={"action_summary": "減少音樂失真", "parameters": {"compression_ratio": 1.0}, "clinical_notes": "音質異變選 #11。"}
+    ).with_inputs("user_input"),
+
+    dspy.Example(
+        user_input="音樂放很大聲，那個音量衝擊力讓我耳朵很有壓力，好大聲。",
+        scenario_id="SC-18",
+        problem_id="#19",
+        reasoning="""1. 場景識別 (Environment): 音樂聆聽 (SC-18)。
+2. 問題診斷 (Diagnosis): 「壓力大/好大聲」是持續性高音壓導致的不適感。對應 Bennett #19 (Too Loud)。
+3. 聽力學策略 (Strategy): 降低整體增益與 MPO。
+4. 參數動作 (Action): MPO -3dB, G80 -4dB。""",
+        adjustment={"action_summary": "降低音樂整體音量", "parameters": {"MPO_change_dB": -3, "G80_all_channels_dB": -4}, "clinical_notes": "音量不適選 #19。"}
+    ).with_inputs("user_input"),
+
+    # Pair 5: 音樂場景 (SC-18) vs 演唱會/群聚 (SC-15/SC-07)
+    dspy.Example(
+        user_input="我在家裡客廳用音響放著古典交響樂，有些高音段落聽起來像蒙著一層布。",
+        scenario_id="SC-18",
+        problem_id="#36",
+        reasoning="""1. 場景識別 (Environment): 「在家裡客廳用音響放古典交響樂」，明確指出是室內個人的音樂聆聽，歸類為 SC-18 (音樂聆聽)。關鍵區別：這不是現場演唱會 (SC-15) 或派對音樂 (SC-07)。
+2. 問題診斷 (Diagnosis): 「高音像蒙著一層布」是高頻增益不足造成的音質悶糊。對應 Bennett #36 (Sound Quality)。
+3. 聽力學策略 (Strategy): 在音樂程式中增加高頻增益。
+4. 參數動作 (Action): 啟用 Music Program, G65 4kHz-6kHz +3dB。""",
+        adjustment={"action_summary": "專屬音樂模式並提升高頻", "parameters": {"program": "music", "G65_4kHz_dB": 3, "G65_6kHz_dB": 3}, "clinical_notes": "室內音樂聆聽優先選 SC-18。"}
+    ).with_inputs("user_input"),
+
+    dspy.Example(
+        user_input="去看戶外音樂祭，那個喇叭震到我心臟很不舒服，而且旁邊講話完全聽不到。",
+        scenario_id="SC-15",
+        problem_id="#19",
+        reasoning="""1. 場景識別 (Environment): 「戶外音樂祭」屬於大型高音壓音樂現場，歸類為 SC-15 (演唱會/現場音樂)。
+2. 問題診斷 (Diagnosis): 「喇叭震到心臟不舒服」是持續大音壓造成的物理不適。對應 Bennett #19 (Too Loud / Painful)。
+3. 聽力學策略 (Strategy): 啟動緊急舒適保護，降低 MPO 與大音量增益。
+4. 參數動作 (Action): MPO -5dB, G80 -4dB。""",
+        adjustment={"action_summary": "現場演出降低 MPO 保護聽力", "parameters": {"MPO_change_dB": -5, "G80_all_channels_dB": -4}, "clinical_notes": "現場高音壓環境選 SC-15。"}
+    ).with_inputs("user_input"),
+
+    # Pair 6: 大眾運輸休息 (SC-23) vs 交通工具對話 (SC-03/SC-08)
+    dspy.Example(
+        user_input="搭客運回老家，車上雖然安靜但引擎震動頻率那個嗡嗡聲讓我睡不著，覺得有點煩躁。",
+        scenario_id="SC-23",
+        problem_id="#53",
+        reasoning="""1. 場景識別 (Environment): 「搭客運回老家 / 車上安靜」，明確是大眾運輸工具中的個人休息時間，歸類為 SC-23 (交通工具中休息)。
+2. 問題診斷 (Diagnosis): 「震動頻率嗡嗡聲讓我睡不著 / 煩躁」，這是典型持續低頻噪音引起的聆聽疲勞 (Listening Fatigue)。對應 Bennett #53 (Fatigue)。關鍵字陷阱：「煩躁/睡不著」指向疲勞 (#53)，如果是單純說「太吵」則是 #28。
+3. 聽力學策略 (Strategy): 啟動舒適程式，降低低頻增益，重點在減少大腦的認知負荷。
+4. 參數動作 (Action): 舒適程式=on, 低頻 -3dB。""",
+        adjustment={"action_summary": "降低低頻噪音以減少旅行疲勞", "parameters": {"comfort_program": "enabled", "G65_low_freq_dB": -3}, "clinical_notes": "長時間交通引起的疲勞煩躁感選 #53，並用 SC-23 定位。"}
+    ).with_inputs("user_input"),
+
 ]
 
