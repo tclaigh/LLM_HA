@@ -1025,5 +1025,83 @@ trainset = [
         adjustment={"action_summary": "降低低頻噪音以減少旅行疲勞", "parameters": {"comfort_program": "enabled", "G65_low_freq_dB": -3}, "clinical_notes": "長時間交通引起的疲勞煩躁感選 #53，並用 SC-23 定位。"}
     ).with_inputs("user_input"),
 
-]
 
+    # ============================================================================
+    # Pair 7: SC-23 + #28 vs #53 (交通噪音 vs 聆聽疲勞)
+    # 針對 Benchmark 高頻失敗點：案例 36, 43
+    # ============================================================================
+
+    # 案例 7A: 純粹覺得噪音吵 — #28 (噪音干擾)
+    dspy.Example(
+        user_input="坐捷運上班，車廂行進的轟轟聲太大聲了，每次都被吵得心情很差。",
+        scenario_id="SC-23",
+        problem_id="#28",
+        reasoning="""1. 場景識別 (Environment): 「坐捷運上班」，使用大眾運輸工具，歸類為 SC-23 (交通工具中)。
+2. 問題診斷 (Diagnosis): 核心抱怨是「行進聲太大聲 / 心情差」，語意是噪音本身的音壓過高讓人討厭，屬於不想要的環境聲音干擾。對應 Bennett #28 (Unwanted Sounds)。
+   關鍵字辨析：「太大聲/很吵 + 心情差」= 噪音干擾 (#28)。若是「頭痛/累了/睡不著」才是疲勞 (#53)。
+3. 聽力學策略 (Strategy): 針對低頻穩態噪音進行頻譜抑制，降低低頻增益。不需要開啟舒適程式。
+4. 參數動作 (Action): NR=5, 低頻 -6dB, Speech Enhancement=off。""",
+        adjustment={
+            "action_summary": "強效抑制交通低頻噪音",
+            "parameters": {"noise_reduction_level": 5, "G65_low_freq_dB": -6, "speech_enhancement": "off"},
+            "clinical_notes": "純粹噪音過大 (心情差/很吵) 選 #28。若伴隨疲勞感、頭痛則選 #53。"
+        }
+    ).with_inputs("user_input"),
+
+    # 案例 7B: 長時間暴露後身體疲勞 — #53 (聆聽疲勞)
+    dspy.Example(
+        user_input="搭高鐵去開會回來，坐了三個小時，那個低鳴聲讓我到家以後頭很脹，腦袋很累。",
+        scenario_id="SC-23",
+        problem_id="#53",
+        reasoning="""1. 場景識別 (Environment): 「搭高鐵 / 坐了三小時」，長時間在交通工具上，歸類為 SC-23 (交通工具中)。
+2. 問題診斷 (Diagnosis): 「到家以後頭很脹/腦袋很累」，這是長時間暴露於持續噪音後的生理疲勞反應，屬於聆聽疲勞 (Listening Fatigue)。對應 Bennett #53 (Listening Fatigue)。
+   關鍵字辨析：「頭脹/腦袋累/到家後還不舒服」= 疲勞累積 (#53)。若只是說「現在很吵/心情差」是當下噪音問題 (#28)。疲勞的特徵是「延遲性症狀」或「長時間後的身體反應」。
+3. 聽力學策略 (Strategy): 啟動舒適程式以降低大腦認知負荷，整體降低增益減少過度刺激。
+4. 參數動作 (Action): 舒適程式=on, G65 全頻 -2dB, NR=4。""",
+        adjustment={
+            "action_summary": "啟用舒適程式降低認知疲勞",
+            "parameters": {"comfort_program": "enabled", "G65_all_channels_dB": -2, "noise_reduction_level": 4},
+            "clinical_notes": "長時間暴露後出現頭痛/腦疲勞選 #53，重點在降低認知負荷。"
+        }
+    ).with_inputs("user_input"),
+
+    # ============================================================================
+    # Pair 8: SC-01 + #36 vs #5 (音質悶糊 vs 說話小聲)
+    # 針對 Benchmark 高頻失敗點：案例 38, 44
+    # ============================================================================
+
+    # 案例 8A: 聲音聽起來「質地」發生改變 — #36 (音質問題)
+    dspy.Example(
+        user_input="跟我哥哥講話，他的聲音我聽得到，但是講話感覺像是隔著一層紙，少了點清脆感，有點沈悶。",
+        scenario_id="SC-01",
+        problem_id="#36",
+        reasoning="""1. 場景識別 (Environment): 安靜環境中與兄長一對一對話，歸類為 SC-01 (安靜環境一對一)。
+2. 問題診斷 (Diagnosis): 「聽得到，但像隔著一層紙 / 少了清脆感 / 沈悶」，這是音質 (Sound Quality) 的質變描述。使用者能聽到聲音（音量足夠），但音色不對，屬於高頻增益不足。對應 Bennett #36 (Sound Quality)。
+   排除 #5 的邏輯：#5 是「聲音太小聽不到」，此處使用者說「聽得到」，問題在質地而非音量。「悶悶的/像隔著紙」是音質描述，絕非音量描述。
+3. 聽力學策略 (Strategy): 提升高頻段 (2kHz-6kHz) 增益以增加清脆感與語音清晰度。
+4. 參數動作 (Action): G65 2kHz +2dB, 4kHz +3dB, 6kHz +3dB。""",
+        adjustment={
+            "action_summary": "提升高頻增益改善音質沈悶感",
+            "parameters": {"G65_2kHz_dB": 2, "G65_4kHz_dB": 3, "G65_6kHz_dB": 3},
+            "clinical_notes": "能聽到但質地不對 (#36) 需提升高頻；完全聽不到才是 #5。"
+        }
+    ).with_inputs("user_input"),
+
+    # 案例 8B: 聲音「音量」不足，根本聽不到 — #5 (輕柔語音)
+    dspy.Example(
+        user_input="我先生說話比較小聲，在家很安靜的情況下，他一般說話我還是常常聽不到，要請他重複。",
+        scenario_id="SC-01",
+        problem_id="#5",
+        reasoning="""1. 場景識別 (Environment): 在家安靜環境中與先生對話，歸類為 SC-01 (安靜環境一對一)。
+2. 問題診斷 (Diagnosis): 「說話比較小聲 / 常常聽不到 / 要請他重複」，核心問題是輕柔語音的可聽度 (Soft Speech Inaudibility)。對應 Bennett #5 (Specific Person / Soft Speech)。
+   排除 #36 的邏輯：#36 是「聽得到但音色改變 (悶/尖)」，此處說的是「聽不到 / 要請重複」，問題完全在於音量不足，沒有任何關於音色、質地的描述。
+3. 聽力學策略 (Strategy): 提升低音量語音增益 (G50) 以擴大對微弱語音的放大倍率，降低 Expansion 閾值。
+4. 參數動作 (Action): G50 語音頻率 +5dB, CR=2.2, Expansion Threshold=35dB。""",
+        adjustment={
+            "action_summary": "增強輕柔語音可聽性",
+            "parameters": {"G50_speech_frequencies_dB": 5, "compression_ratio": 2.2, "expansion_threshold_dB": 35},
+            "clinical_notes": "聽不到才是 #5；聽得到但音質差才是 #36，兩者不可混淆。"
+        }
+    ).with_inputs("user_input"),
+
+]
