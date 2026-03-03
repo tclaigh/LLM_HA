@@ -22,7 +22,8 @@ from pathlib import Path
 
 # Base Directory
 BASE_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = BASE_DIR.parent
+# 靈活判定專案根目錄：確保能找到 dspy_scenario_library.md
+PROJECT_ROOT = BASE_DIR.parent if (BASE_DIR.parent / "dspy_scenario_library.md").exists() else BASE_DIR
 
 import sys
 sys.path.append(str(PROJECT_ROOT))
@@ -73,15 +74,11 @@ def get_dspy_expert():
     global DSPY_EXPERT
     if DSPY_EXPERT is None:
         try:
-            # 移除可能存在的 mock dspy 模組（用於載入 trainset）
-            if "dspy" in sys.modules:
-                del sys.modules["dspy"]
-            
-            import dspy
-            
             # 確保 dspy_modules 可被導入 (位於 voice_to_json_app 目錄)
             if str(BASE_DIR) not in sys.path:
                 sys.path.insert(0, str(BASE_DIR))
+            
+            import dspy
             
             from dspy_modules import HearingAidExpert, ADJUSTMENT_RULES, load_compiled_expert
             
@@ -179,19 +176,26 @@ import sys
 # Add parent directory to path to import dspy_trainset
 sys.path.append(str(PROJECT_ROOT))
 
+# --- Step 1: 載入 dspy 套件（或 mock） ---
 try:
-    # Mock dspy module to avoid dependency
+    # 優先嘗試載入真正的 dspy 套件（用於 DSPy 模式）
+    import dspy as _real_dspy
+    logger.info(f"Real dspy loaded (v{_real_dspy.__version__}), using it for trainset import.")
+except ImportError:
+    # dspy 未安裝時，建立 mock 模組以便載入 trainset 的 Example 格式
+    logger.warning("dspy not installed, using mock for trainset loading.")
     from types import ModuleType
-    if "dspy" not in sys.modules:
-        mock_dspy = ModuleType("dspy")
-        class Example:
-            def __init__(self, **kwargs):
-                self.__dict__.update(kwargs)
-            def with_inputs(self, *args):
-                return self
-        mock_dspy.Example = Example
-        sys.modules["dspy"] = mock_dspy
+    mock_dspy = ModuleType("dspy")
+    class Example:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+        def with_inputs(self, *args):
+            return self
+    mock_dspy.Example = Example
+    sys.modules["dspy"] = mock_dspy
 
+# --- Step 2: 載入 trainset 範例（用於 Legacy 模式的 Few-Shot Prompt） ---
+try:
     from dspy_trainset import trainset
     # Format examples for the prompt
     FEW_SHOT_EXAMPLES = "\n\n**Examples of Audiological Reasoning:**\n"
@@ -269,6 +273,7 @@ JSON Output:
 except ImportError:
     FEW_SHOT_EXAMPLES = ""
     logger.warning("Could not import dspy_trainset. Proceeding without few-shot examples.")
+
 
 SYSTEM_PROMPT = f"""
 You are an expert Audiologist AI Assistant. Your task is to analyze user voice input regarding their hearing aid experience and convert it into a structured JSON format for parameter adjustment.

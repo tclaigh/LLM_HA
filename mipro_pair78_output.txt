@@ -1,0 +1,152 @@
+2026/03/03 16:11:08 INFO dspy.teleprompt.mipro_optimizer_v2: 
+==> STEP 1: BOOTSTRAP FEWSHOT EXAMPLES <==
+2026/03/03 16:11:08 INFO dspy.teleprompt.mipro_optimizer_v2: These will be used as few-shot example candidates for our program and for creating instructions.
+
+2026/03/03 16:11:08 INFO dspy.teleprompt.mipro_optimizer_v2: Bootstrapping N=10 sets of demonstrations...
+============================================================
+DSPy MIPROv2 Compilation: HearingAidExpert
+Trials: 10
+============================================================
+[OK] Teacher: gemini/gemini-3.1-pro-preview
+[OK] Student: gemini/gemini-2.5-flash
+[OK] Prepared 56 training examples
+[*] Starting MIPROv2 optimization (this will take a while)...
+Bootstrapping set 1/10
+Bootstrapping set 2/10
+Bootstrapping set 3/10
+  0%|          | 0/12 [00:00<?, ?it/s]2026/03/03 16:12:10 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '這餐廳太吵了，我完全聽不清楚對面朋友在說什麼，背景的盤子聲也很刺耳。', 'scenario_id': 'SC-02', 'problem_id': '#37', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 餐廳環境，多重噪音源（人聲、餐具碰撞），歸類為 SC-02（吵雜環境一對一對話）。\n2. 問題診斷 (Diagnosis): 背景噪音遮蔽語音，SNR 嚴重不足，導致語音清晰度下降。盤子碰撞聲屬於瞬態高頻噪音。對應 Bennett #37 (Speech in Noise)。\n3. 聽力學策略 (Strategy): 依據 AAA Best Practice，需最大化 SNR：啟用窄波束方向性 (Narrow Beamforming) 聚焦前方說話者、提升降噪等級、啟用脈衝噪音抑制處理餐具瞬態噪音。\n4. 參數動作 (Action): NR=5, Directionality=adaptive_narrow, 低頻增益 -3dB 以減少環境噪音遮蔽，啟用 Impulse NR。', 'adjustment_json': '{"action_summary": "最大化降噪並聚焦前方方向性", "parameters": {"noise_reduction_level": 5, "directionality_mode": "adaptive_narrow", "G65_low_freq_dB": -3, "impulse_noise_reduction": "on"}, "clinical_notes": "餐廳環境建議使用窄波束方向性。可考慮遠端麥克風配件。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+  8%|▊         | 1/12 [01:01<11:21, 61.96s/it]2026/03/03 16:13:06 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我在開車，後座的老婆跟我說話我都聽不到，引擎聲也很煩。', 'scenario_id': 'SC-03', 'problem_id': '#51', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 車內環境 (SC-03)，持續性低頻引擎噪音，說話者位於後方。\n2. 問題診斷 (Diagnosis): 引擎低頻隆隆聲降低 SNR，且語音來源在使用者後方，標準前方指向性會遮蔽後座語音。對應 Bennett #51 (Transport Speech)。\n3. 聽力學策略 (Strategy): 需平衡安全性與溝通需求。切換至全向性 (Omnidirectional) 或專用車內程式以接收後方語音，同時針對低頻引擎噪音進行頻譜抑制。\n4. 參數動作 (Action): Directionality=omni, 低頻增益 -5dB 抑制引擎噪音, NR=3, 啟用語音增強。', 'adjustment_json': '{"action_summary": "降低引擎噪音，擴展拾音範圍以接收後方語音", "parameters": {"directionality_mode": "omnidirectional", "G65_low_freq_dB": -5, "noise_reduction_level": 3, "speech_enhancement": "on", "rear_focus": "enabled"}, "clinical_notes": "車內環境特殊，需平衡引擎噪音與後座語音。可考慮專用 Car Program。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 17%|█▋        | 2/12 [01:57<09:40, 58.08s/it]2026/03/03 16:13:15 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我在外面走路講電話，風聲大到我頭很痛，根本聽不到對方聲音。', 'scenario_id': 'SC-11', 'problem_id': '#76', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 戶外行走環境 (SC-11)，強風噪音，同時進行電話通話。\n2. 問題診斷 (Diagnosis): 風噪主要集中在低頻段 (<500Hz)，嚴重影響麥克風拾音品質，甚至造成使用者頭痛 (Physical Discomfort)。對應 Bennett #76 (Wind Noise)。\n3. 聽力學策略 (Strategy): 最大化風噪抑制功能 (Wind Block/Guard)，降低低頻增益。若使用串流通話，確保 Phone Program 偏重電話音訊混音比例。\n4. 參數動作 (Action): Wind NR=max, 低頻增益 -4dB, Mic Mode=wind_guard, NR=4。', 'adjustment_json': '{"action_summary": "最大化風噪阻擋並優先電話音訊", "parameters": {"wind_noise_reduction": "max", "G65_low_freq_dB": -4, "microphone_mode": "wind_guard", "noise_reduction_level": 4}, "clinical_notes": "風噪主要影響低頻。若使用開放式耳塞，效果可能有限。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 25%|██▌       | 3/12 [02:06<05:23, 35.93s/it]2026/03/03 16:13:26 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我在聽演唱會，聲音聽起來破破的，而且大聲到我不舒服。', 'scenario_id': 'SC-15', 'problem_id': '#11', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 現場演唱會 (SC-15)，高音壓、寬動態範圍的音樂環境。\n2. 問題診斷 (Diagnosis): 「破破的」指輸入信號超過助聽器處理上限，產生峰值削切 (Peak Clipping) 或過度壓縮失真。「大聲到不舒服」顯示 MPO 或整體增益設定過高。對應 Bennett #11 (Distortion)。\n3. 聽力學策略 (Strategy): 切換音樂程式 (Music Program)，使用線性處理 (Linear Processing, CR≈1.0) 以保留音樂動態。關閉降噪、回授抑制與頻率壓縮等會破壞音樂信號的自動功能。\n4. 參數動作 (Action): Program=music, CR=1.0, Feedback Cancel=1(最低), 整體增益 -2dB, 關閉 Freq Lowering 與 NR。', 'adjustment_json': '{"action_summary": "切換音樂模式以減少失真並降低音量", "parameters": {"program": "music", "compression_ratio": 1.0, "feedback_cancellation_strength": 1, "G65_all_channels_dB": -2, "frequency_lowering": "off", "noise_reduction_level": 0}, "clinical_notes": "音樂需要更寬的動態範圍。建議關閉所有自動功能以保留音樂細節。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 33%|███▎      | 4/12 [02:17<03:28, 26.02s/it]2026/03/03 16:13:40 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我在家裡看書，但時鐘的滴答聲和冰箱的嗡嗡聲大到讓我無法專心。', 'scenario_id': 'SC-22', 'problem_id': '#4', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 安靜居家環境 (SC-22)，無顯著噪音源，使用者在閱讀。\n2. 問題診斷 (Diagnosis): 時鐘滴答聲、冰箱嗡嗡聲為微弱持續性機械音，正常人通常不會注意。使用者抱怨「大到無法專心」，說明低音量增益 (G50) 或 Expansion 設定不當，導致這些微弱聲音被過度放大。對應 Bennett #4 (Soft Sounds Too Loud)。關鍵字陷阱：這裡的「大到」≠ #19 (整體太大聲)，而是安靜環境中微弱音被放大。\n3. 聽力學策略 (Strategy): 增加 Expansion Threshold 與 Expansion Ratio，讓助聽器抑制低於語音層級的微弱聲音。同時降低 G50 (低音量增益) 以減少安靜環境中的過度放大。\n4. 參數動作 (Action): Expansion Threshold=45dB, Expansion Ratio=2.0, G50 全頻 -3dB, 低頻增益 -2dB。', 'adjustment_json': '{"action_summary": "抑制輕柔背景音", "parameters": {"expansion_threshold_dB": 45, "expansion_ratio": 2.0, "G50_all_channels_dB": -3, "G65_low_freq_dB": -2}, "clinical_notes": "適用於安靜環境中的機械聲 (時鐘、冰箱)。不可與 #28 混淆。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 42%|████▏     | 5/12 [02:31<02:31, 21.60s/it]2026/03/03 16:21:09 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我孫女聲音比較尖，戴助聽器聽起來很刺耳，像金屬聲。', 'scenario_id': 'SC-04', 'problem_id': '#36', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 使用者與孫女對話，屬於與兒童互動情境，歸類為 SC-04（與兒童對話）。\n2. 問題診斷 (Diagnosis): 「尖 / 刺耳 / 金屬聲」是典型的高頻增益過大 (Excessive High Freq Gain) 症狀。兒童聲音基頻較高（250-400Hz），諧波能量集中於 2kHz-6kHz，過度放大導致 Tinny/Sharp 感。對應 Bennett #36 (Sound Quality)。\n3. 聽力學策略 (Strategy): 降低 2kHz-6kHz 頻段增益，考慮啟用頻率壓縮 (Frequency Lowering) 以保留高頻語音線索但避免刺耳。新用戶可能需要 2-4 週的適應期。\n4. 參數動作 (Action): G65 2kHz -3dB, 4kHz -4dB, 6kHz -5dB，啟用 Treble Reduction。', 'adjustment_json': '{"action_summary": "降低高頻增益以減少尖銳感", "parameters": {"G65_2kHz_dB": -3, "G65_4kHz_dB": -4, "G65_6kHz_dB": -5, "frequency_lowering_corner": "adjust_down", "treble_reduction": "on"}, "clinical_notes": "新用戶適應期常見。2-4 週後可逐步恢復目標增益。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 50%|█████     | 6/12 [10:01<16:43, 167.18s/it]2026/03/03 16:21:10 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我在家接電話，雖然很安靜，但我還是聽不太清楚對方的聲音。', 'scenario_id': 'SC-10', 'problem_id': '#10', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 使用者在家中安靜環境接電話，歸類為 SC-10（安靜環境中的電話通話）。\n2. 問題診斷 (Diagnosis): 安靜環境中電話仍聽不清楚，可能是電話頻寬限制（300Hz-3.4kHz）或聲耦合 (Acoustic Coupling) 效率不佳。對應 Bennett #10 (Telephone Quality)。需排除 Feedback 問題。\n3. 聽力學策略 (Strategy): 優先建議使用 Telecoil 或 Bluetooth 串流繞過聲耦合問題。若僅能使用聲學模式，需提升語音頻率增益 (1kHz-3kHz) 並啟用電話偵測程式。\n4. 參數動作 (Action): 啟用 Phone 程式，G65 1kHz +2dB, 2kHz +3dB，NR=2，開啟聲學電話偵測。', 'adjustment_json': '{"action_summary": "優化電話語音頻率", "parameters": {"program": "phone_acoustic", "G65_1kHz_dB": 2, "G65_2kHz_dB": 3, "noise_reduction_level": 2, "acoustic_phone_detection": "on"}, "clinical_notes": "確認電話相容性評等 (M/T rating)。若有 Telecoil，建議使用 T-coil 模式。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 58%|█████▊    | 7/12 [10:02<09:23, 112.78s/it]2026/03/03 16:21:11 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '我一開吸塵器，那個聲音大到我受不了，必須把助聽器拿下來。', 'scenario_id': 'SC-20', 'problem_id': '#19', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 使用者在使用吸塵器，屬於高音壓家電噪音環境，歸類為 SC-20（嘈雜/大聲環境）。\n2. 問題診斷 (Diagnosis): 吸塵器噪音導致「受不了 / 必須拿下助聽器」，屬於持續性大音量造成的物理不適。對應 Bennett #19 (Sounds Too Loud / Painful)。關鍵字陷阱：這是持續性大聲 (#19)，非突發嚇一跳 (#2)。\n3. 聽力學策略 (Strategy): 依據 AAA 緊急舒適指引，需降低 MPO 確保不超過 UCL，同時增加壓縮比讓大音量輸入被有效壓縮。加速 Attack Time 使壓縮器更快響應。\n4. 參數動作 (Action): MPO -5dB, G80 全頻 -3dB, CR 增加 0.3, NR=5, Attack Time=5ms。', 'adjustment_json': '{"action_summary": "緊急舒適模式：降低 MPO 與高音量增益", "parameters": {"MPO_change_dB": -5, "G80_all_channels_dB": -3, "compression_ratio_increase": 0.3, "noise_reduction_level": 5, "attack_time_ms": 5}, "clinical_notes": "符合 AAA 緊急舒適指引。若持續不適，建議重測 UCL。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 67%|██████▋   | 8/12 [10:03<05:08, 77.24s/it] 2026/03/03 16:21:13 ERROR dspy.teleprompt.bootstrap: Failed to run or to evaluate example Example({'user_input': '在家跟太太聊天時，總覺得左耳聽得比右耳清楚，兩邊聲音不太平衡。', 'scenario_id': 'SC-01', 'problem_id': '#26', 'emotion': 'Neutral', 'reasoning': '1. 場景識別 (Environment): 使用者在家與太太聊天，安靜環境一對一對話，歸類為 SC-01。\n2. 問題診斷 (Diagnosis): 「左耳比右耳清楚 / 不平衡」是典型的雙耳增益不匹配 (Binaural Gain Mismatch) 問題。可能原因：處方增益不均、耳模密封度差異、或聽力不對稱未正確補償。對應 Bennett #26 (Binaural Balance)。\n3. 聽力學策略 (Strategy): 需進行雙耳響度平衡測試 (Binaural Loudness Balancing)。軟體層面可先嘗試增加較弱側（右耳）的增益。確認 Binaural Sync 功能已啟用。\n4. 參數動作 (Action): 右耳增益 +2dB，左耳維持不變，開啟雙耳同步。', 'adjustment_json': '{"action_summary": "調整雙耳平衡", "parameters": {"balance_adjustment_dB": {"right": 2, "left": 0}, "binaural_sync": "on"}, "clinical_notes": "雙耳平衡應透過臨床雙耳響度平衡測試 (Binaural Loudness Balancing) 確定。"}'}) (input_keys={'user_input'}) with <function combined_metric at 0x000001AB4F735220> due to litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+.
+ 75%|███████▌  | 9/12 [10:04<02:40, 53.66s/it] 75%|███████▌  | 9/12 [10:06<03:22, 67.42s/it]
+2026/03/03 16:21:15 INFO dspy.teleprompt.mipro_optimizer_v2: Error generating few-shot examples: litellm.ServiceUnavailableError: GeminiException - {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+2026/03/03 16:21:15 INFO dspy.teleprompt.mipro_optimizer_v2: Running without few-shot examples.
+2026/03/03 16:21:15 INFO dspy.teleprompt.mipro_optimizer_v2: 
+==> STEP 2: PROPOSE INSTRUCTION CANDIDATES <==
+2026/03/03 16:21:15 INFO dspy.teleprompt.mipro_optimizer_v2: We will use the few-shot examples from the previous step, a generated dataset summary, a summary of the program code, and a randomly selected prompting tip to propose instructions.
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## ob...{'thinking_blocks': []}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...ider_specific_fields={}), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## ob...er_specific_fields=None), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...r_specific_fields=None)), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## ob...er_specific_fields=None), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...r_specific_fields=None)), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## su...er_specific_fields=None), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...r_specific_fields=None)), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+2026/03/03 16:21:34 INFO dspy.teleprompt.mipro_optimizer_v2: 
+Proposing instructions...
+
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## su...er_specific_fields=None), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...r_specific_fields=None)), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+Traceback (most recent call last):
+  File "E:\Chi\LLM_HA\compile_mipro.py", line 135, in <module>
+    main()
+    ~~~~^^
+  File "E:\Chi\LLM_HA\compile_mipro.py", line 128, in main
+    compiled_expert = compile_with_mipro(num_trials=args.trials)
+  File "E:\Chi\LLM_HA\compile_mipro.py", line 110, in compile_with_mipro
+    compiled_expert = teleprompter.compile(
+        base_expert,
+    ...<4 lines>...
+        requires_permission_to_run=False # 在腳本中自動執行
+    )
+  File "E:\Chi\LLM_HA\.venv\Lib\site-packages\dspy\teleprompt\mipro_optimizer_v2.py", line 173, in compile
+    instruction_candidates = self._propose_instructions(
+        program,
+    ...<6 lines>...
+        fewshot_aware_proposer,
+    )
+  File "E:\Chi\LLM_HA\.venv\Lib\site-packages\dspy\teleprompt\mipro_optimizer_v2.py", line 451, in _propose_instructions
+    instruction_candidates = proposer.propose_instructions_for_program(
+        trainset=trainset,
+    ...<4 lines>...
+        trial_logs={},
+    )
+  File "E:\Chi\LLM_HA\.venv\Lib\site-packages\dspy\propose\grounded_proposer.py", line 343, in propose_instructions_for_program
+    for demo_set_i in range(len(demo_candidates[0])):
+                                ~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
