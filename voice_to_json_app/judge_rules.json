@@ -1,0 +1,115 @@
+{
+  "version": "2.0-asir-v2",
+  "pain_keywords": [
+    "耳朵痛",
+    "痛死",
+    "受不了",
+    "拿下來",
+    "疼痛"
+  ],
+  "problem_parameter_allowlist": {
+    "#2": [
+      "impulse_noise_reduction",
+      "MPO_change_dB",
+      "attack_time_ms",
+      "transient_noise_reduction"
+    ],
+    "#4": [
+      "expansion_threshold_dB",
+      "expansion_ratio",
+      "G50_all_channels_dB",
+      "G65_low_freq_dB"
+    ],
+    "#5": [
+      "compression_ratio",
+      "G50_speech_frequencies_dB",
+      "speech_enhancement",
+      "adaptive_directionality"
+    ],
+    "#8": [
+      "program",
+      "G65_1kHz_dB",
+      "G65_2kHz_dB",
+      "G65_low_freq_dB",
+      "noise_reduction_level"
+    ],
+    "#10": [
+      "program",
+      "G65_1kHz_dB",
+      "G65_2kHz_dB",
+      "noise_reduction_level",
+      "acoustic_phone_detection"
+    ],
+    "#11": [
+      "program",
+      "compression_ratio",
+      "feedback_cancellation_strength",
+      "G65_all_channels_dB",
+      "frequency_lowering",
+      "noise_reduction_level"
+    ],
+    "#19": [
+      "MPO_change_dB",
+      "G80_all_channels_dB",
+      "compression_ratio_increase",
+      "noise_reduction_level",
+      "attack_time_ms",
+      "G65_all_channels_dB"
+    ],
+    "#26": [
+      "balance_adjustment_dB",
+      "binaural_sync"
+    ],
+    "#28": [
+      "noise_reduction_level",
+      "directionality_mode",
+      "G65_low_freq_dB",
+      "transient_noise_reduction"
+    ],
+    "#36": [
+      "G65_2kHz_dB",
+      "G65_4kHz_dB",
+      "G65_6kHz_dB",
+      "frequency_lowering_corner",
+      "treble_reduction"
+    ],
+    "#37": [
+      "noise_reduction_level",
+      "directionality_mode",
+      "G65_low_freq_dB",
+      "impulse_noise_reduction",
+      "spatial_noise_management"
+    ],
+    "#51": [
+      "directionality_mode",
+      "G65_low_freq_dB",
+      "noise_reduction_level",
+      "speech_enhancement",
+      "rear_focus"
+    ],
+    "#53": [
+      "noise_reduction_level",
+      "G65_all_channels_dB",
+      "comfort_program",
+      "own_voice_processing"
+    ],
+    "#75": [
+      "program",
+      "directionality_mode",
+      "noise_reduction_level",
+      "G65_1kHz_dB",
+      "G65_2kHz_dB"
+    ],
+    "#76": [
+      "wind_noise_reduction",
+      "G65_low_freq_dB",
+      "microphone_mode",
+      "noise_reduction_level"
+    ],
+    "#78": [
+      "G50_all_channels_dB",
+      "expansion_ratio",
+      "directionality_mode"
+    ]
+  }
+}

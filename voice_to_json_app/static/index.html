@@ -179,6 +179,7 @@
         const submitTextBtn = document.getElementById('submitTextBtn');
         const textInput = document.getElementById('textInput');
         const textStatus = document.getElementById('textStatus');
+        let currentConversationId = null;
 
         // Mode Switching
         modeVoiceBtn.addEventListener('click', () => setMode('voice'));
@@ -310,12 +311,23 @@
                 const response = await fetch('/process-text', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: text })
+                    body: JSON.stringify({
+                        text: text,
+                        conversation_id: currentConversationId
+                    })
                 });
 
                 if (response.ok) {
                     const data = await response.json();
                     displayResult(data);
+                    currentConversationId = data.conversation_id || null;
+                    if (data.status === "follow_up_required" && data.next_question?.question) {
+                        textStatus.innerText = `追問：${data.next_question.question}`;
+                    } else if (data.status === "completed") {
+                        textStatus.innerText = "分析完成";
+                    } else if (data.status) {
+                        textStatus.innerText = `狀態：${data.status}`;
+                    }
                 } else {
                     textStatus.innerText = "伺服器錯誤";
                 }
@@ -332,13 +344,13 @@
             resultArea.classList.remove('hidden');
 
             // Fill data
-            document.getElementById('transcriptText').innerText = data.analysis.transcript;
-            document.getElementById('emotionTag').innerText = data.analysis.emotion;
-            document.getElementById('scenarioText').innerText = data.analysis.detected_scenario.id;
-            document.getElementById('problemText').innerText = data.analysis.detected_problem.id;
+            document.getElementById('transcriptText').innerText = data.analysis?.transcript || "";
+            document.getElementById('emotionTag').innerText = data.analysis?.emotion || "N/A";
+            document.getElementById('scenarioText').innerText = data.analysis?.detected_scenario?.id || "N/A";
+            document.getElementById('problemText').innerText = data.analysis?.detected_problem?.id || "N/A";
 
             // Format JSON for display
-            document.getElementById('adjustmentJson').innerText = JSON.stringify(data.adjustment, null, 2);
+            document.getElementById('adjustmentJson').innerText = JSON.stringify(data.adjustment || {}, null, 2);
 
             // Display Thought Process
             const thinkingContent = data.thought_process?.thinking_content || "No detailed thinking process available.";

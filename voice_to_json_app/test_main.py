@@ -28,9 +28,7 @@ def test_process_text_mock_mode_active():
 
 def test_process_text_real_mode_mock_api():
     """Test /process-text when MOCK_MODE is False, but we mock the Gemini API"""
-def test_process_text_real_mode_mock_api():
-    """Test /process-text when MOCK_MODE is False, but we mock the Gemini API"""
-    with patch("main.MOCK_MODE", False):
+    with patch("main.MOCK_MODE", False), patch("main.USE_DSPY", False), patch("main.USE_ASIR", False):
         # main.client is already instantiated at module level. We must patch IT.
         # We need to simulate the client object structure
         with patch("main.client") as MockClientInstance:
@@ -44,7 +42,11 @@ def test_process_text_real_mode_mock_api():
             with patch("main.API_KEY", "fake_key"):
                 response = client.post("/process-text", json={"text": "I can't hear well"})
                 assert response.status_code == 200
-                assert response.json() == {"analysis": {}, "adjustment": {}}
+                assert response.json() == {
+                    "analysis": {},
+                    "adjustment": {},
+                    "thought_process": {"thinking_content": "No thinking process captured."}
+                }
                 
                 # Verify API was called
                 MockClientInstance.models.generate_content.assert_called_once()

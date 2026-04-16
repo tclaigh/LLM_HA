@@ -22,8 +22,12 @@ from pathlib import Path
 
 # Base Directory
 BASE_DIR = Path(__file__).resolve().parent
-# 靈活判定專案根目錄：確保能找到 dspy_scenario_library.md
-PROJECT_ROOT = BASE_DIR.parent if (BASE_DIR.parent / "dspy_scenario_library.md").exists() else BASE_DIR
+# 專案根目錄與 legacy DSPy 資產目錄
+PROJECT_ROOT = BASE_DIR.parent
+LEGACY_DSPY_DIR = PROJECT_ROOT / "dspy_v1"
+CACHE_DIR = PROJECT_ROOT / ".dspy_cache"
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("DSPY_CACHEDIR", str(CACHE_DIR))
 
 import sys
 sys.path.append(str(PROJECT_ROOT))
@@ -62,8 +66,15 @@ MOCK_MODE = os.getenv("MOCK_MODE", "false").lower() == "true"
 # Set USE_DSPY=true to use compiled DSPy Module instead of raw API
 USE_DSPY = os.getenv("USE_DSPY", "false").lower() == "true"
 
+# ASIR Mode Configuration
+# Set USE_ASIR=true to use ASIR multi-layer architecture (L4-L7)
+USE_ASIR = os.getenv("USE_ASIR", "false").lower() == "true"
+
 # DSPy Module (lazy loaded)
 DSPY_EXPERT = None
+
+# ASIR Module (lazy loaded)
+ASIR_EXPERT = None
 
 def get_dspy_expert():
     """Lazy load the unified DSPy HearingAidExpert module
@@ -83,7 +94,7 @@ def get_dspy_expert():
             from dspy_modules import HearingAidExpert, ADJUSTMENT_RULES, load_compiled_expert
             
             # Configure DSPy LM (增加 max_tokens 確保輸出完整)
-            lm = dspy.LM("gemini/gemini-2.5-flash", api_key=API_KEY, max_tokens=4096)
+            lm = dspy.LM("gemini/gemini-3-flash-preview", api_key=API_KEY, max_tokens=4096, temperature=1.0)
             dspy.configure(lm=lm)
             
             # 使用 load_compiled_expert 自動載入優化後的模型
@@ -93,6 +104,27 @@ def get_dspy_expert():
             logger.error(f"Failed to load DSPy Expert: {e}")
             raise
     return DSPY_EXPERT
+
+def get_asir_expert():
+    """Lazy load the ASIR multi-layer expert module
+    
+    使用 ASIR Layer 4-7 架構：
+    - L4 感知描述: gemini-3-flash-preview
+    - L5-L7 場景/策略/意圖: gemini-3-flash-preview
+    """
+    global ASIR_EXPERT
+    if ASIR_EXPERT is None:
+        try:
+            if str(BASE_DIR) not in sys.path:
+                sys.path.insert(0, str(BASE_DIR))
+            
+            from asir_modules import load_asir_expert
+            ASIR_EXPERT = load_asir_expert(api_key=API_KEY)
+            logger.info("ASIR Multi-Layer Expert loaded (L4: Flash, L5-L7: Flash)")
+        except Exception as e:
+            logger.error(f"Failed to load ASIR Expert: {e}")
+            raise
+    return ASIR_EXPERT
 
 MOCK_RESPONSE = {
     "analysis": {
@@ -127,13 +159,13 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 # Load DSPy Scenario Library
-SCENARIO_LIBRARY_PATH = PROJECT_ROOT / "dspy_scenario_library.md"
+SCENARIO_LIBRARY_PATH = LEGACY_DSPY_DIR / "dspy_scenario_library.md"
 try:
     with open(SCENARIO_LIBRARY_PATH, "r", encoding="utf-8") as f:
         SCENARIO_LIBRARY_CONTENT = f.read()
     logger.info(f"Loaded Scenario Library from {SCENARIO_LIBRARY_PATH}")
 except FileNotFoundError:
-    SCENARIO_LIBRARY_CONTENT = "Scenario library not found. Please ensure dspy_scenario_library.md is in the parent directory."
+    SCENARIO_LIBRARY_CONTENT = "Scenario library not found. Please ensure dspy_v1/dspy_scenario_library.md exists."
     logger.warning(f"{SCENARIO_LIBRARY_PATH} not found.")
 
 # Load Adjustment Rules (Mapping Table)
@@ -173,7 +205,7 @@ KNOWLEDGE_BASE_CONTENT = load_knowledge_base()
 
 import sys
 
-# Add parent directory to path to import dspy_trainset
+# Add project root to path so legacy DSPy assets remain importable from dspy_v1
 sys.path.append(str(PROJECT_ROOT))
 
 # --- Step 1: 載入 dspy 套件（或 mock） ---
@@ -196,7 +228,7 @@ except ImportError:
 
 # --- Step 2: 載入 trainset 範例（用於 Legacy 模式的 Few-Shot Prompt） ---
 try:
-    from dspy_trainset import trainset
+    from dspy_v1.dspy_trainset import trainset
     # Format examples for the prompt
     FEW_SHOT_EXAMPLES = "\n\n**Examples of Audiological Reasoning:**\n"
     for i, ex in enumerate(trainset):
@@ -269,10 +301,10 @@ JSON Output:
   }}
 }}
 """
-    logger.info(f"Loaded {len(trainset)} few-shot examples from dspy_trainset.")
+    logger.info(f"Loaded {len(trainset)} few-shot examples from {LEGACY_DSPY_DIR / 'dspy_trainset.py'}.")
 except ImportError:
     FEW_SHOT_EXAMPLES = ""
-    logger.warning("Could not import dspy_trainset. Proceeding without few-shot examples.")
+    logger.warning("Could not import dspy_v1.dspy_trainset. Proceeding without few-shot examples.")
 
 
 SYSTEM_PROMPT = f"""
@@ -362,13 +394,47 @@ async def upload_audio(file: UploadFile = File(...)):
         audio_content = await file.read()
         logger.info(f"Received audio upload: {len(audio_content)} bytes")
 
+        # === ASIR Mode (Multi-Layer L4-L7 Pipeline) ===
+        if USE_ASIR:
+            logger.info("Using ASIR Mode for Audio: Step 1 - Transcribing Audio (STT)...")
+            try:
+                stt_response = client.models.generate_content(
+                    model="gemini-3-flash-preview",
+                    contents=[
+                        "Please transcribe the following audio file into text verbatim. Output ONLY the transcribed text, no other commentary. If the audio is in Chinese, transcribe in Traditional Chinese.",
+                        genai.types.Content(
+                            parts=[
+                                genai.types.Part.from_bytes(
+                                    data=audio_content, 
+                                    mime_type=file.content_type or "audio/webm"
+                                )
+                            ]
+                        )
+                    ]
+                )
+                transcript = stt_response.text.strip()
+                logger.info(f"ASIR Transcript: {transcript}")
+
+                expert = get_asir_expert()
+                if hasattr(expert, "process_v2"):
+                    result_json = expert.process_v2(user_input=transcript, conversation_id=None)
+                else:
+                    prediction = expert(user_input=transcript)
+                    result_json = expert.to_api_response(prediction)
+                result_json["analysis"]["transcript"] = transcript
+                logger.info("Successfully processed audio via ASIR pipeline.")
+                return result_json
+            except Exception as asir_error:
+                logger.error(f"ASIR Pipeline failed: {asir_error}")
+                logger.warning("Falling back to DSPy/Legacy Mode...")
+
         # === DSPy Mode (Unified Pipeline) ===
         if USE_DSPY:
             logger.info("Using DSPy Mode for Audio: Step 1 - Transcribing Audio (STT)...")
             try:
                 # Step 1: STT (Speech to Text) uses Gemini Multimodal capabilities
                 stt_response = client.models.generate_content(
-                    model="gemini-2.5-flash",
+                    model="gemini-3-flash-preview",
                     contents=[
                         "Please transcribe the following audio file into text verbatim. Output ONLY the transcribed text, no other commentary. If the audio is in Chinese, transcribe in Traditional Chinese.",
                         genai.types.Content(
@@ -409,7 +475,7 @@ async def upload_audio(file: UploadFile = File(...)):
         
         # New SDK usage
         response = client.models.generate_content(
-            model="gemini-2.5-flash", 
+            model="gemini-3-flash-preview", 
             contents=[
                 SYSTEM_PROMPT,
                 genai.types.Content(
@@ -461,6 +527,7 @@ from pydantic import BaseModel
 
 class TextInput(BaseModel):
     text: str
+    conversation_id: str | None = None
 
 @app.post("/process-text")
 async def process_text(input_data: TextInput):
@@ -476,6 +543,25 @@ async def process_text(input_data: TextInput):
     try:
         user_text = input_data.text
         logger.info(f"Received text input: {user_text}")
+
+        # === ASIR Mode ===
+        if USE_ASIR:
+            logger.info("Using ASIR Expert Module for text processing...")
+            try:
+                expert = get_asir_expert()
+                if hasattr(expert, "process_v2"):
+                    result_json = expert.process_v2(
+                        user_input=user_text,
+                        conversation_id=input_data.conversation_id
+                    )
+                else:
+                    prediction = expert(user_input=user_text)
+                    result_json = expert.to_api_response(prediction)
+                result_json["analysis"]["transcript"] = user_text
+                logger.info("Successfully processed text with ASIR Expert.")
+                return result_json
+            except Exception as asir_error:
+                logger.warning(f"ASIR processing failed, falling back: {asir_error}")
 
         # === DSPy Mode ===
         if USE_DSPY:
@@ -495,7 +581,7 @@ async def process_text(input_data: TextInput):
         # === Legacy API Mode ===
         logger.info("Sending request to Gemini API (legacy mode)...")
         response = client.models.generate_content(
-            model="gemini-2.5-flash", 
+            model="gemini-3-flash-preview", 
             contents=[
                 SYSTEM_PROMPT,
                 f"User Input: {user_text}"

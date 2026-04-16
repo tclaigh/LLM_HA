@@ -1,0 +1,548 @@
+===== Slide 1 =====
+Progress Report
+SBPLAB Progress Report
+Mar
+. 13,
+202
+6
+Presenter:
+Tzu-Chi, Lai
+===== Slide 2 =====
+Personalized Hearing Aid Adjustment via Voice Commands Powered by Large Language Models.
+Voice command
+LLM
+JSON
+RTK
+tool
+KEMAR
+量測
+Aim 3: Conduct objective acoustic validation
+of the LLM-driven adjustments.
+Aim 1: Develop an LLM-based framework
+for generating semantic adjustment decisions.
+Aim 2: Compare LLM-generated decisions
+with those of expert audiologists.
+Study design
+===== Slide 3 =====
+System Architecture
+===== Slide 4 =====
+System Flow Chart
+使用者語音輸入
+口語化的助聽器
+問題描述
+→
+DSPy
+C
+o
+T
+4 Steps Reasoning
+場景→診斷→策略→動作
+→
+MIPROv2
+編譯
+Teacher
+:
+3 Pro
+優化
+Prompt + Few-shot
+→
+助聽器參數
+格式生成
+Scenario ID +
+Problem ID + JSON
+訓練集
+(56題)
+•
+人工精心設計的邊界案例
+•
+成對對照組
+(Pair 1-8)
+•
+四步走
+Reasoning
+格式
+•
+語義映射錨點案例
+測試集 (168題)
+• 由 Gemini 3 Flash
+自動生成
+•
+每原題
+× 3
+語言風格變體
+•
+極簡版
+/
+口語版
+/
+詳細版
+•
+驗證真實泛化能力
+評估指標
+• Scenario ID
+正確率
+• Problem ID
+正確率
+•
+兩者同時正確才算分
+• JSON
+格式有效率
+(
+目標
+100%)
+===== Slide 5 =====
+Version iteration
+Stage
+Train set
+Failure
+Accuracy
+1
+26
+題
+6
+76.9%
+Prompting
+2
+30
+題
+4
+86.7%
+DSPy
+CoT
+框架
++
+system prompt
+優化
+3
+37
+題
+3
+91.9%
+訓練集擴充
+(
+情感標註
+)
+4
+42
+題
+6
+85.4%
+Reasoning 4 steps
+格式
++
+語義映射
+5
+56
+題
+10
+80.8%
+Pair 1-8
+加入
+6
+56
+題
+11
+80.4%
+升級模型
+3 Pro + 3 Flash
+，
+更換
+MIPROv2
+優化器
+===== Slide 6 =====
+Technical updates
+4
+steps
+格式標準化
+強制
+ChainOfThought
+依序推進
+：
+①
+場景識別
+→
+②
+問題診斷
+→
+③
+聽力學策略
+→ ④
+參數動作
+Teacher
+能從推理步驟中精確
+定位失敗來源，優化更有效率
+78.8% → 85.4%
+語義映射案例
+填補預訓練知識空洞
+：
+•
+悶悶的
+/
+糊糊的
+→ #36
+•
+空空的
+/
+桶子裡
+→ #20
+•
+薄薄的
+/
+無厚度
+→ #11
+•
+破破的
+/
+喇叭壞掉
+→ #11
+讓主觀形容詞
+直接對應臨床診斷
+對照學習對
+(Pair 1-8)
+最接近人類臨床訓練
+：
+表面相似、答案不同的成對案例
+• Pair 1: #37 vs #28 (
+交通噪音
+)
+• Pair 7: #28 vs #53 (
+疲勞
+)
+• Pair 8: #36 vs #5 (
+音質vs音量
+)
+含明確「排除邏輯」說明
+79.49% → 80.8%
+===== Slide 7 =====
+Model
+performance comparison
+Gemini 2.5
+系列
+Teacher: 2.5 Pro    Student: 2.5 Flash
+70.45%
+• 指令提案阶段耗時更長
+•
+語義防禦力較弱，易被關鍵字帶偏
+• Trial 分數波動較大（28%~70%）
+•
+遇到複雜邊界案例容易背答案
+(overfitting)
+Gemini 3
+系列
+Teacher: 3 Pro Preview    Student: 3 Flash Preview
+80.4%
+• 語義防禦力強，能抵抗關鍵字偏移
+• Teacher 能生成高階 Meta 邏輯指令
+• Trial 分數穩定（波動幅度小）
+• Reasoning 更符合聽力師臨床邏輯
+效能提升
+9.95%（
+相同資料集、相同優化條件
+）
+===== Slide 8 =====
+Generalization test
+168
+語言變體測試題數
+(3 flash
+生成
+)
+75.0%
+泛化準確率
+(126/168)
+-5.4%
+vs
+train
+set
+自測
+(80.4%)
+100%
+JSON
+格式有效率
+高頻失敗排行
+(9x) #36 → #5
+音質悶糊
+→
+誤判音量太小
+(5x) #28 → #53
+交通噪音 → 誤判為疲勞
+(3x) #53 → #28
+聆聽疲勞 → 誤判為噪音
+(3x) #11 失真
+SC-20 場景 → Global/#19
+(3x) #36 → #11
+家中音樂悶糊 → 誤判失真
+(3x) #37 SC-23
+火車中語音 → 誤判 SC-08
+(2x) #37 SC-02
+(2x) #37 SC-08
+固定餐廳 → 誤判 SC-07
+交通對話 → 誤判 #28
+(2x) #5  SC-12
+視訊會議語音
+→
+誤判
+SC-10
+• #36 vs #5
+是最強語義磁鐵
+• 「悶/糊/
+不清楚
+」→
+模型偏向「小聲
+」
+• #28 vs #53 雙向混淆仍不穩定
+• Pair 7
+修正有效但矯枉過正
+• 75%
+泛化率
+→
+真實臨床參考值
+• 口語變體讓模型更難保持邊界
+• JSON 100% 顯示格式穩定性佳
+Summary
+===== Slide 9 =====
+Future works
+補強薄弱場景的對照對
+(SC-06/SC-08/SC-12 )
+→ 改善視訊會議
+/
+交通對話分類
+建立
+Hold-out
+測試集
+建立聽力學邏輯檢查
+(Clinical Logic Validator)
+加入硬規則檢查
+AI
+參數：
+1.
+是否違反聽力學安全規範
+2.
+是否符合聽力學調整邏輯
+===== Slide 10 =====
+Benchmark Accuracy Optimization
+Train set accuracy
+：
+3
+flash = 67.9%
+vs
+2.5 flash = 75%
+擴充
+Train set
+整合語音與文字處理
+(
+統一由
+DSPy
+Expert Module
+處理
+)
+微調訓練集
+(
+Reasoning
+邏輯與場景定義
+)
+解決模糊分類問題
+Train set accuracy
+：
+97.3%
+JSON
+格式有效率：
+100%
+===== Slide 11 =====
+Test set validation - Generalization capability
+驗證模型是否真正學會邏輯，而非死記硬背
+(Overfitting)
+Test set
+更換詞彙、語氣、句型
+三種風格
+簡短
+(5-10
+字
+)
+口語
+(15-25
+字
+)
+詳細
+(30-50
+字
+)
+共
+111
+個範例
+分別使用
+Gemini 2.5 Flash
+/
+GPT-4.1
+生成
+Test set accuracy
+：
+82.9%
+===== Slide 12 =====
+===== Slide 13 =====
+Aim 1: Develop an LLM-based framework for generating semantic adjustment decisions.
+優化
+LLM
+程式
+使用Teleprompter
+，生成
+Prompt
+提升
+NLU
+準確性
+Few-Shot Example
+手動標註範例以指導
+LLM
+訓練
+定義
+NLU
+signature
+DSPy
+Signature
+Input:
+場景描述，語音指令
+Output:
+JSON
+(
+主要意圖，次要意圖，場景
+)
+建立語料庫
+設計聆聽場景
+(
+10-15
+個
+)
+編寫
+自然語言
+指令
+以形成
+語料庫
+。
+===== Slide 14 =====
+Aim 2: Compare LLM-generated decisions with those of expert audiologists.
+3
+進行統計分析
+首先計算聽力學專家間可信度
+其次計算
+LLM
+決策與專家決策
+一致性
+。
+2
+收集聽力師決策
+收集聽力學專家的決策
+，
+紀錄為相同的
+JSON
+格式
+1
+生成
+LLM
+決策
+將標準化語料庫輸入到
+LLM 中
+收集
+LLM
+產
+生語意決策
+JSON
+===== Slide 15 =====
+Aim 3:
+Conduct objective acoustic validation of the LLM-driven adjustments.
+初始聲學記錄
+統計比較
+記錄
+KEMAR
+耳中標準化聲學場
+景的
+語音清晰指數
+(
+SII
+)
+比較基線與 LLM 調整後的 SII 和
+SNR 改善，進行統計分析
+隔音室準備
+LLM
+參數應用
+在隔音室中設置
+KEMA
+與音響
+陣列
+將 LLM
+生成的參數設定檔燒錄
+至
+耳機
+並測量
+語音清晰指數
+(
+SII)
+客觀效益
+LLM
+調整後
+測量
+Baseline
+測量
+聲學測試
+環境
+===== Slide 16 =====
+Project Structure
+Gemini
+DSPy
+signature
+User
+LLM
+-
+JSON
+Decision
+Comparison
+JSON to Parameter
+Mapping Engine
+Few-shot examples
+Audiologist Experts
+Expert JSON
+RTK tool
+parameter
+Headphone
+On
+KEMAR
+Pydantic
+model
+===== Slide 17 =====
+建立完整
+Knowledge Base
+(v1.0
+只有
+problem mapping)
+Clinical Guidelines
+•
+AAA Guidelines
+(2023)
+- Practice Standards
+•
+NAL-NL2
+- Prescription Formula
+•
+DSL v5.0
+- Child/Adult Prescription
+Parameter Standards
+•
+Compression
+- WDRC Standards
+•
+Gain Curves
+- G50 / G65 / G80
+•
+MPO
+- Safety Limit Standards
+Problem Mapping
+•
+Bennett's Problems
+- 16 Key Issues
+•
+Scenario Mappings
+-
+CoSS
+Strategy Classification
+Knowledge Base
+v 1.0
+v 2.1
+v 2.2

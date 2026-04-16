@@ -1,0 +1,135 @@
+{
+  "version": "2.0-asir-v2",
+  "slot_catalog": {
+    "annoyance_target": {
+      "question": "你比較困擾的是冰箱/時鐘那種持續嗡聲，還是安靜時所有小聲音都被放很大？",
+      "allowed_values": [
+        "steady_hum",
+        "all_soft_sounds",
+        "unclear"
+      ]
+    },
+    "sound_quality_direction": {
+      "question": "你是覺得聲音偏悶不清楚，還是偏尖銳刺耳？",
+      "allowed_values": [
+        "muffled",
+        "sharp",
+        "unclear"
+      ]
+    },
+    "speaker_position": {
+      "question": "主要聽不清楚的是前方說話者，還是後方/後座說話者？",
+      "allowed_values": [
+        "front",
+        "rear",
+        "mixed",
+        "unclear"
+      ]
+    }
+  },
+  "templates": [
+    {
+      "template_id": "sc22_soft_sound_control",
+      "problem_id": "#4",
+      "scene_ids": [
+        "SC-22"
+      ],
+      "required_slots": [
+        "annoyance_target"
+      ],
+      "slot_conditions": {
+        "annoyance_target": [
+          "all_soft_sounds"
+        ]
+      },
+      "overrides": {
+        "action_summary": "抑制安靜環境中被過度放大的小聲音"
+      }
+    },
+    {
+      "template_id": "sc22_steady_hum_control",
+      "problem_id": "#28",
+      "scene_ids": [
+        "SC-22"
+      ],
+      "required_slots": [
+        "annoyance_target"
+      ],
+      "slot_conditions": {
+        "annoyance_target": [
+          "steady_hum"
+        ]
+      },
+      "overrides": {
+        "action_summary": "抑制安靜環境中的持續機械底噪",
+        "parameters": {
+          "noise_reduction_level": 3,
+          "directionality_mode": "omnidirectional",
+          "G65_low_freq_dB": -4
+        }
+      }
+    },
+    {
+      "template_id": "quality_sharp_tuning",
+      "problem_id": "#36",
+      "scene_ids": [
+        "*"
+      ],
+      "required_slots": [
+        "sound_quality_direction"
+      ],
+      "slot_conditions": {
+        "sound_quality_direction": [
+          "sharp"
+        ]
+      },
+      "overrides": {
+        "action_summary": "降低高頻刺激感，減少刺耳與金屬感"
+      }
+    },
+    {
+      "template_id": "quality_muffled_tuning",
+      "problem_id": "#36",
+      "scene_ids": [
+        "*"
+      ],
+      "required_slots": [
+        "sound_quality_direction"
+      ],
+      "slot_conditions": {
+        "sound_quality_direction": [
+          "muffled"
+        ]
+      },
+      "overrides": {
+        "action_summary": "提升清晰度，改善悶聲與不清脆",
+        "parameters": {
+          "G65_2kHz_dB": 2,
+          "G65_4kHz_dB": 3,
+          "G65_6kHz_dB": 2,
+          "treble_reduction": "off",
+          "frequency_lowering_corner": "adjust_up"
+        }
+      }
+    },
+    {
+      "template_id": "transport_rear_speech",
+      "problem_id": "#51",
+      "scene_ids": [
+        "SC-03",
+        "SC-08"
+      ],
+      "required_slots": [
+        "speaker_position"
+      ],
+      "slot_conditions": {
+        "speaker_position": [
+          "rear"
+        ]
+      },
+      "overrides": {
+        "action_summary": "優先擴展後方拾音並壓抑車內低頻噪音"
+      }
+    }
+  ]
+}

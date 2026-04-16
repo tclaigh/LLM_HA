@@ -1,0 +1,11 @@
+{
+  "preferences": {
+    "noise_tolerance": "medium",
+    "processing_preference": "natural",
+    "comfort_priority": "balanced",
+    "known_situations": []
+  },
+  "scene_history": [],
+  "feedback_log": [],
+  "session_count": 0
+}

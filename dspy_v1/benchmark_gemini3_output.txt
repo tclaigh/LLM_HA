@@ -1,0 +1,347 @@
+Loaded default trainset (56 examples)
+Loaded .env from E:\Chi\LLM_HA\voice_to_json_app\.env
+Both GOOGLE_API_KEY and GEMINI_API_KEY are set. Using GOOGLE_API_KEY.
+? Initializing DSPy Mode...
+[DSPy] HearingAidExpert Module initialized successfully
+Starting Benchmark on 56 examples (Parallel Mode)...
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:05 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:06 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:06 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:06 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:06 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:06 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:06 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:06 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+17:05:06 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...6VKcD2KzDy2Ne/0hfFr3']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...VKcD2KzDy2Ne/0hfFr3']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:10 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...6VKcD2KzDy2Ne/0hfFr3']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...VKcD2KzDy2Ne/0hfFr3']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+--- Test Case 8: SC-20 + #19 (?? API Call) ---
+??Logic Match
+17:05:10 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:10 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...AkB48hKoF3Vb90jdtFuw']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...kB48hKoF3Vb90jdtFuw']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:11 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...AkB48hKoF3Vb90jdtFuw']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...kB48hKoF3Vb90jdtFuw']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+--- Test Case 9: SC-01 + #26 (?? API Call) ---
+??Logic Match
+17:05:11 - LiteLLM:INFO: utils.py:3748 - 
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+
+LiteLLM completion() model= gemini-3-flash-preview; provider = gemini
+17:05:11 - LiteLLM:INFO: vertex_and_google_ai_studio_gemini.py:925 - Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+Warning: Setting temperature < 1.0 for Gemini 3 models (gemini-3-flash-preview) can cause infinite loops, degraded reasoning performance, and failure on complex tasks. Strongly recommended to use temperature = 1.0 (default).
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...Nnbgojmj4AFFuNrGroH1']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...nbgojmj4AFFuNrGroH1']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:11 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...Nnbgojmj4AFFuNrGroH1']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...nbgojmj4AFFuNrGroH1']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+--- Test Case 1: SC-02 + #37 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...{'thinking_blocks': []}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...ider_specific_fields={}), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+--- Test Case 13: SC-07 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 14: SC-08 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 15: SC-09 + #19 (?? API Call) ---
+??Logic Match
+--- Test Case 16: SC-12 + #5 (?? API Call) ---
+??Logic Mismatch: Exp(SC-12, #5) vs Act(SC-12, #75)
+--- Test Case 17: SC-13 + #75 (?? API Call) ---
+??Logic Match
+--- Test Case 18: SC-14 + #2 (?? API Call) ---
+??Logic Match
+--- Test Case 19: SC-17 + #36 (?? API Call) ---
+??Logic Match
+--- Test Case 20: SC-18 + #11 (?? API Call) ---
+??Logic Match
+--- Test Case 21: SC-19 + #28 (?? API Call) ---
+??Logic Match
+--- Test Case 22: SC-21 + #2 (?? API Call) ---
+??Logic Match
+--- Test Case 23: SC-23 + #53 (?? API Call) ---
+??Logic Match
+--- Test Case 24: SC-24 + #76 (?? API Call) ---
+??Logic Match
+--- Test Case 25: SC-05 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 26: SC-22 + #4 (?? API Call) ---
+??Logic Match
+--- Test Case 27: SC-07 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 28: SC-01 + #5 (?? API Call) ---
+??Logic Match
+--- Test Case 29: Global + #19 (?? API Call) ---
+??Logic Match
+--- Test Case 30: Global + #19 (?? API Call) ---
+??Logic Match
+--- Test Case 31: SC-21 + #2 (?? API Call) ---
+??Logic Match
+--- Test Case 32: SC-01 + #5 (?? API Call) ---
+??Logic Match
+--- Test Case 33: SC-02 + #36 (?? API Call) ---
+??Logic Match
+--- Test Case 34: SC-07 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 35: SC-14 + #19 (?? API Call) ---
+??Logic Match
+--- Test Case 36: SC-23 + #28 (?? API Call) ---
+??Logic Match
+--- Test Case 37: SC-01 + #5 (?? API Call) ---
+??Logic Match
+--- Test Case 38: SC-01 + #36 (?? API Call) ---
+??Logic Mismatch: Exp(SC-01, #36) vs Act(SC-01, #5)
+--- Test Case 39: SC-01 + #20 (?? API Call) ---
+??Logic Match
+--- Test Case 40: SC-18 + #11 (?? API Call) ---
+??Logic Match
+--- Test Case 41: SC-20 + #11 (?? API Call) ---
+??Logic Mismatch: Exp(SC-20, #11) vs Act(Global, #19)
+--- Test Case 42: SC-23 + #37 (?? API Call) ---
+??Logic Mismatch: Exp(SC-23, #37) vs Act(SC-03, #37)
+--- Test Case 43: SC-23 + #28 (?? API Call) ---
+??Logic Mismatch: Exp(SC-23, #28) vs Act(SC-23, #53)
+--- Test Case 44: SC-01 + #36 (?? API Call) ---
+??Logic Mismatch: Exp(SC-01, #36) vs Act(SC-01, #5)
+--- Test Case 45: SC-01 + #5 (?? API Call) ---
+??Logic Match
+--- Test Case 46: SC-02 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 47: SC-07 + #37 (?? API Call) ---
+??Logic Match
+--- Test Case 48: SC-18 + #11 (?? API Call) ---
+??Logic Match
+--- Test Case 49: SC-18 + #19 (?? API Call) ---
+??Logic Mismatch: Exp(SC-18, #19) vs Act(SC-15, #19)
+--- Test Case 50: SC-18 + #36 (?? API Call) ---
+??Logic Mismatch: Exp(SC-18, #36) vs Act(SC-18, #11)
+--- Test Case 51: SC-15 + #19 (?? API Call) ---
+??Logic Match
+--- Test Case 52: SC-23 + #53 (?? API Call) ---
+??Logic Mismatch: Exp(SC-23, #53) vs Act(SC-23, #28)
+--- Test Case 53: SC-23 + #28 (?? API Call) ---
+??Logic Mismatch: Exp(SC-23, #28) vs Act(SC-23, #53)
+--- Test Case 54: SC-23 + #53 (?? API Call) ---
+??Logic Match
+--- Test Case 55: SC-01 + #36 (?? API Call) ---
+??Logic Mismatch: Exp(SC-01, #36) vs Act(SC-01, #5)
+--- Test Case 56: SC-01 + #5 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re.../PwfqLF03Lkdoh1oI6Mm']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...PwfqLF03Lkdoh1oI6Mm']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:11 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 2: SC-03 + #51 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re.../PwfqLF03Lkdoh1oI6Mm']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...PwfqLF03Lkdoh1oI6Mm']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...CQ6x+6sB1GzWhdqZb6wC']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...Q6x+6sB1GzWhdqZb6wC']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:11 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 10: SC-06 + #78 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...CQ6x+6sB1GzWhdqZb6wC']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...Q6x+6sB1GzWhdqZb6wC']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...29C5ieNG+xaA+jyFRg14']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...9C5ieNG+xaA+jyFRg14']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...yeZR01d1+IiLNgteAWPv']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...eZR01d1+IiLNgteAWPv']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:11 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 3: SC-11 + #76 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...29C5ieNG+xaA+jyFRg14']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...9C5ieNG+xaA+jyFRg14']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+17:05:11 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 7: SC-10 + #10 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...yeZR01d1+IiLNgteAWPv']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...eZR01d1+IiLNgteAWPv']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...4zIjsvLTPrsLT64Nbufa']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...zIjsvLTPrsLT64Nbufa']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:12 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 4: SC-15 + #11 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...4zIjsvLTPrsLT64Nbufa']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...zIjsvLTPrsLT64Nbufa']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...gGiRy89ilpFdkGc46YDH']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...GiRy89ilpFdkGc46YDH']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:12 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 6: SC-04 + #36 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...gGiRy89ilpFdkGc46YDH']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...GiRy89ilpFdkGc46YDH']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...dUaHHQ0/wL/jT1mMuKnc']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...UaHHQ0/wL/jT1mMuKnc']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:12 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...dUaHHQ0/wL/jT1mMuKnc']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...UaHHQ0/wL/jT1mMuKnc']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+--- Test Case 5: SC-22 + #4 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...3ORMjWTv+ZZ87xBNbOqB']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...ORMjWTv+ZZ87xBNbOqB']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:15 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+--- Test Case 11: SC-16 + #8 (?? API Call) ---
+??Logic Match
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...3ORMjWTv+ZZ87xBNbOqB']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...ORMjWTv+ZZ87xBNbOqB']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:528: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...V0hv9sXd7lC0rAVcWSYo']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...0hv9sXd7lC0rAVcWSYo']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_json(
+17:05:15 - LiteLLM:INFO: utils.py:1573 - Wrapper: Completed Call, calling success_handler
+Wrapper: Completed Call, calling success_handler
+E:\Chi\LLM_HA\.venv\Lib\site-packages\pydantic\main.py:464: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected 10 fields but got 7: Expected `Message` - serialized value may not be as expected [field_name='message', input_value=Message(content='[[ ## re...V0hv9sXd7lC0rAVcWSYo']}), input_type=Message])
+  PydanticSerializationUnexpectedValue(Expected `StreamingChoices` - serialized value may not be as expected [field_name='choices', input_value=Choices(finish_reason='st...0hv9sXd7lC0rAVcWSYo']})), input_type=Choices])
+  return self.__pydantic_serializer__.to_python(
+--- Test Case 12: SC-05 + #37 (?? API Call) ---
+??Logic Match
+
+==============================
+皜祈岫蝯??勗?
+==============================
+璅∪?: DSPY
+蝮賜?靘: 56
+JSON 蝯????? 56/56 (100.0%)
+?湔/?? 皞Ⅱ?? 45/56 (80.4%)
+[DSPy] Loaded compiled expert from E:\Chi\LLM_HA\compiled_expert.json
+DEBUG: Problem Mismatch! Exp: '#5' (Raw: '#5') vs Act: '#75' (Raw: '#75')
+DEBUG: P-Mismatch! Exp '#5' vs Act '#75'
+DEBUG: Problem Mismatch! Exp: '#36' (Raw: '#36') vs Act: '#5' (Raw: '#5')
+DEBUG: P-Mismatch! Exp '#36' vs Act '#5'
+DEBUG: Scenario Mismatch! Exp: 'SC-20' (Raw: 'SC-20') vs Act: 'GLOBAL' (Raw: 'Global')
+DEBUG: Problem Mismatch! Exp: '#11' (Raw: '#11') vs Act: '#19' (Raw: '#19')
+DEBUG: S-Mismatch! Exp 'SC-20' vs Act 'Global'
+DEBUG: P-Mismatch! Exp '#11' vs Act '#19'
+DEBUG: Scenario Mismatch! Exp: 'SC-23' (Raw: 'SC-23') vs Act: 'SC-03' (Raw: 'SC-03')
+DEBUG: S-Mismatch! Exp 'SC-23' vs Act 'SC-03'
+DEBUG: Problem Mismatch! Exp: '#28' (Raw: '#28') vs Act: '#53' (Raw: '#53')
+DEBUG: P-Mismatch! Exp '#28' vs Act '#53'
+DEBUG: Problem Mismatch! Exp: '#36' (Raw: '#36') vs Act: '#5' (Raw: '#5')
+DEBUG: P-Mismatch! Exp '#36' vs Act '#5'
+DEBUG: Scenario Mismatch! Exp: 'SC-18' (Raw: 'SC-18') vs Act: 'SC-15' (Raw: 'SC-15')
+DEBUG: S-Mismatch! Exp 'SC-18' vs Act 'SC-15'
+DEBUG: Problem Mismatch! Exp: '#36' (Raw: '#36') vs Act: '#11' (Raw: '#11')
+DEBUG: P-Mismatch! Exp '#36' vs Act '#11'
+DEBUG: Problem Mismatch! Exp: '#53' (Raw: '#53') vs Act: '#28' (Raw: '#28')
+DEBUG: P-Mismatch! Exp '#53' vs Act '#28'
+DEBUG: Problem Mismatch! Exp: '#28' (Raw: '#28') vs Act: '#53' (Raw: '#53')
+DEBUG: P-Mismatch! Exp '#28' vs Act '#53'
+DEBUG: Problem Mismatch! Exp: '#36' (Raw: '#36') vs Act: '#5' (Raw: '#5')
+DEBUG: P-Mismatch! Exp '#36' vs Act '#5'

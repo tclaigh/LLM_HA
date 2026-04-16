@@ -1,0 +1,40 @@
+{
+  "benchmark_name": "asir_v2_workflow_benchmark",
+  "run_started_at": "2026-04-09T21:33:31.992368+08:00",
+  "run_finished_at": "2026-04-09T21:33:52.547955+08:00",
+  "duration_seconds": 20.555587,
+  "artifact_dir": "E:\\Chi\\LLM_HA\\asir_v2_benchmark_runs\\live_full_20260409",
+  "project_root": "E:\\Chi\\LLM_HA",
+  "argv": [
+    "--output-dir",
+    ".\\asir_v2_benchmark_runs\\live_full_20260409"
+  ],
+  "filter": null,
+  "start_index": 0,
+  "limit": null,
+  "no_cache": false,
+  "dataset_total_cases": 20,
+  "selected_case_count": 20,
+  "selected_case_ids": [
+    "sc22_fridge_hum_followup",
+    "sc22_all_soft_sounds_followup",
+    "quality_muffled",
+    "quality_sharp",
+    "sc03_rear_speech",
+    "management_training",
+    "safety_pain",
+    "basis_only_ambiguous_sound",
+    "sc02_restaurant_front_speech",
+    "sc07_party_noise",
+    "sc06_far_voice",
+    "sc10_phone_use",
+    "sc11_wind_noise",
+    "sc15_music_distortion",
+    "sc18_music_too_loud_pain",
+    "sc01_binaural_imbalance",
+    "sc23_commute_fatigue",
+    "sc23_commute_plain_noise",
+    "contradictory_followup_sharp",
+    "unclear_followup_basis_only"
+  ]
+}

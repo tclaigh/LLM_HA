@@ -1,0 +1,14 @@
+{
+  "benchmark_name": "asir_v2_workflow_benchmark",
+  "run_started_at": "2026-04-09T21:21:01.760514+08:00",
+  "run_finished_at": "2026-04-09T21:21:01.760745+08:00",
+  "artifact_dir": "C:\\Users\\CodexSandboxOffline\\.codex\\.sandbox\\cwd\\96da839f1af39c2d\\asir_v2_benchmark_runs_smoke",
+  "case_count": 0,
+  "case_counts_by_class": {},
+  "metric_totals": {},
+  "total_turns": 0,
+  "average_turns": 0.0,
+  "cases_jsonl": "C:\\Users\\CodexSandboxOffline\\.codex\\.sandbox\\cwd\\96da839f1af39c2d\\asir_v2_benchmark_runs_smoke\\cases.jsonl",
+  "turns_jsonl": "C:\\Users\\CodexSandboxOffline\\.codex\\.sandbox\\cwd\\96da839f1af39c2d\\asir_v2_benchmark_runs_smoke\\turns.jsonl",
+  "run_metadata": "C:\\Users\\CodexSandboxOffline\\.codex\\.sandbox\\cwd\\96da839f1af39c2d\\asir_v2_benchmark_runs_smoke\\run_metadata.json"
+}

@@ -1,0 +1,101 @@
+{
+  "benchmark_name": "asir_v2_workflow_benchmark",
+  "run_started_at": "2026-04-09T21:33:31.992368+08:00",
+  "run_finished_at": "2026-04-09T21:33:52.547955+08:00",
+  "duration_seconds": 20.555587,
+  "artifact_dir": "E:\\Chi\\LLM_HA\\asir_v2_benchmark_runs\\live_full_20260409",
+  "case_count": 20,
+  "total_turns": 20,
+  "average_turns": 1.0,
+  "case_counts_by_class": {
+    "logic_fail": 11,
+    "pass": 9
+  },
+  "metric_totals": {
+    "first_turn_status": {
+      "ok": 12,
+      "total": 18
+    },
+    "first_turn_routing": {
+      "ok": 9,
+      "total": 18
+    },
+    "first_turn_template": {
+      "ok": 2,
+      "total": 6
+    },
+    "first_turn_next_question_slot": {
+      "ok": 0,
+      "total": 4
+    },
+    "followup_trigger": {
+      "ok": 16,
+      "total": 20
+    },
+    "terminal_status": {
+      "ok": 16,
+      "total": 20
+    },
+    "terminal_route": {
+      "ok": 9,
+      "total": 17
+    },
+    "terminal_template": {
+      "ok": 5,
+      "total": 9
+    },
+    "terminal_actionability": {
+      "ok": 0,
+      "total": 0
+    },
+    "terminal_judge": {
+      "ok": 16,
+      "total": 20
+    },
+    "terminal_parameters": {
+      "ok": 8,
+      "total": 15
+    },
+    "terminal_parameters_presence": {
+      "ok": 16,
+      "total": 20
+    },
+    "no_positive_gain": {
+      "ok": 2,
+      "total": 2
+    },
+    "overall": {
+      "ok": 9,
+      "total": 20
+    },
+    "completed": {
+      "ok": 20,
+      "total": 20
+    }
+  },
+  "case_ids": [
+    "sc22_fridge_hum_followup",
+    "sc22_all_soft_sounds_followup",
+    "quality_muffled",
+    "quality_sharp",
+    "sc03_rear_speech",
+    "management_training",
+    "safety_pain",
+    "basis_only_ambiguous_sound",
+    "sc02_restaurant_front_speech",
+    "sc07_party_noise",
+    "sc06_far_voice",
+    "sc10_phone_use",
+    "sc11_wind_noise",
+    "sc15_music_distortion",
+    "sc18_music_too_loud_pain",
+    "sc01_binaural_imbalance",
+    "sc23_commute_fatigue",
+    "sc23_commute_plain_noise",
+    "contradictory_followup_sharp",
+    "unclear_followup_basis_only"
+  ],
+  "cases_jsonl": "E:\\Chi\\LLM_HA\\asir_v2_benchmark_runs\\live_full_20260409\\cases.jsonl",
+  "turns_jsonl": "E:\\Chi\\LLM_HA\\asir_v2_benchmark_runs\\live_full_20260409\\turns.jsonl",
+  "run_metadata": "E:\\Chi\\LLM_HA\\asir_v2_benchmark_runs\\live_full_20260409\\run_metadata.json"
+}

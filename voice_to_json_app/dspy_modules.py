@@ -6,7 +6,7 @@ DSPy Modules for Hearing Aid Expert System
 使用 BootstrapFewShot 編譯後可自動優化 Prompt 和 Few-Shot 範例。
 """
 
-import dspy
+import os
 import json
 from pathlib import Path
 from typing import Optional
@@ -14,6 +14,12 @@ from typing import Optional
 # 取得專案路徑
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent if BASE_DIR.name == "voice_to_json_app" else BASE_DIR
+LEGACY_DSPY_DIR = PROJECT_ROOT / "dspy_v1"
+CACHE_DIR = PROJECT_ROOT / ".dspy_cache"
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("DSPY_CACHEDIR", str(CACHE_DIR))
+
+import dspy
 
 
 # ============================================================================
@@ -89,7 +95,7 @@ class HearingAidAnalysisSignature(dspy.Signature):
 
 def load_scenario_library() -> str:
     """載入 DSPy 場景庫內容"""
-    scenario_path = PROJECT_ROOT / "dspy_scenario_library.md"
+    scenario_path = LEGACY_DSPY_DIR / "dspy_scenario_library.md"
     if scenario_path.exists():
         return scenario_path.read_text(encoding="utf-8")
     return "Scenario library not found."
@@ -286,13 +292,13 @@ def load_compiled_expert(compiled_path: Optional[Path] = None) -> HearingAidExpe
     """載入編譯後的 HearingAidExpert Module
     
     Args:
-        compiled_path: 編譯檔案路徑，預設為 PROJECT_ROOT/compiled_expert.json
+        compiled_path: 編譯檔案路徑，預設為 PROJECT_ROOT/dspy_v1/compiled_expert.json
         
     Returns:
         載入權重的 HearingAidExpert 實例
     """
     if compiled_path is None:
-        compiled_path = PROJECT_ROOT / "compiled_expert.json"
+        compiled_path = LEGACY_DSPY_DIR / "compiled_expert.json"
     
     expert = HearingAidExpert()
     
